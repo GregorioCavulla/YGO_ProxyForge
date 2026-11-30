@@ -22,7 +22,7 @@ const state = {
     effectLogo: true,
   },
   back: {
-    mode: 'proxyforge',
+    mode: 'none',
     customImage: null,
   },
   pdf: {
