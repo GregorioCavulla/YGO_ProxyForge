@@ -11,6 +11,7 @@ import {
 } from './i18n.js';
 import { buildCorsSafeImageUrls } from './api.js';
 import { assignSetCode } from './catalog.js';
+import { getEdisonErrataOverride } from './errata.js';
 
 /**
  * Determines Edison frameType from YGOPRODeck `type` and `frameType` fields.
@@ -104,9 +105,10 @@ function formatStat(val) {
  * @param {object} cardJson
  * @param {string} lang
  * @param {number} [artIndex=0]
+ * @param {boolean} [useEdisonErrata=true]
  * @returns {object} CardRenderModel
  */
-export function mapYgoProToRenderModel(cardJson, lang, artIndex = 0) {
+export function mapYgoProToRenderModel(cardJson, lang, artIndex = 0, useEdisonErrata = true) {
   const frameType = resolveFrameType(cardJson);
   const cardCategory =
     frameType === 'spell' ? 'spell' : frameType === 'trap' ? 'trap' : 'monster';
@@ -139,6 +141,7 @@ export function mapYgoProToRenderModel(cardJson, lang, artIndex = 0) {
 
   const displayId = chosenImage.id || cardJson.id || 0;
   const passcode = String(displayId).padStart(8, '0');
+  const errataOverride = useEdisonErrata ? getEdisonErrataOverride(cardJson.id, lang) : null;
 
   return {
     id: cardJson.id,
@@ -151,7 +154,7 @@ export function mapYgoProToRenderModel(cardJson, lang, artIndex = 0) {
     typeLine,
     spellTrapIcon,
     isNormalMonster,
-    desc: cardJson.desc || '',
+    desc: errataOverride?.desc ?? (cardJson.desc || ''),
     atk: cardCategory === 'monster' ? formatStat(cardJson.atk) : null,
     def: cardCategory === 'monster' ? formatStat(cardJson.def) : null,
     artworkUrl,

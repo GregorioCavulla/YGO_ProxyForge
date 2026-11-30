@@ -8,12 +8,14 @@ import { parseDeckInput } from './parser.js';
 import { resolveDeckCards } from './api.js';
 import { mapYgoProToRenderModel } from './model.js';
 import { initCatalog } from './catalog.js';
+import { initEdisonErrata } from './errata.js';
 import { preloadCoreAssets } from './assets.js';
 import { renderCard } from './renderer.js';
 import { exportDeckToPdf } from './pdf.js';
 
 const state = {
   lang: 'it',
+  useEdisonErrata: true,
   watermark: {
     mode: 'bottom',
     text: 'PROXY - NOT FOR TOURNAMENT USE',
@@ -44,6 +46,7 @@ function cacheDom() {
   dom.ydkFileInput = document.getElementById('ydk-file-input');
   dom.loadDeckBtn = document.getElementById('load-deck-btn');
   dom.clearDeckBtn = document.getElementById('clear-deck-btn');
+  dom.edisonErrataToggle = document.getElementById('edison-errata-toggle');
   dom.progressContainer = document.getElementById('progress-container');
   dom.progressBar = document.getElementById('progress-bar');
   dom.statusMessage = document.getElementById('status-message');
@@ -110,7 +113,12 @@ function updateTotalBadge() {
  * Rebuilds CardRenderModel for an item (preserving customArtUrl if set) and re-renders its canvas.
  */
 async function renderDeckItem(item) {
-  const model = mapYgoProToRenderModel(item.cardJson, state.lang, item.artIndex);
+  const model = mapYgoProToRenderModel(
+    item.cardJson,
+    state.lang,
+    item.artIndex,
+    state.useEdisonErrata
+  );
   if (item.customArtUrl) {
     model.artworkUrl = item.customArtUrl;
     model.artworkFallbackUrl = '';
@@ -381,6 +389,12 @@ function handleYdkFile(file) {
 function bindEvents() {
   dom.langSelect.addEventListener('change', (e) => handleLanguageChange(e.target.value));
   dom.loadDeckBtn.addEventListener('click', handleLoadDeck);
+  dom.edisonErrataToggle.addEventListener('change', async (e) => {
+    state.useEdisonErrata = e.target.checked;
+    if (state.deck.length > 0) {
+      await rerenderAllCards();
+    }
+  });
 
   dom.clearDeckBtn.addEventListener('click', () => {
     for (const item of state.deck) {
@@ -489,7 +503,7 @@ async function init() {
   cacheDom();
   applyTranslations();
   bindEvents();
-  await Promise.all([preloadCoreAssets(), initCatalog()]);
+  await Promise.all([preloadCoreAssets(), initCatalog(), initEdisonErrata()]);
 }
 
 document.addEventListener('DOMContentLoaded', init);

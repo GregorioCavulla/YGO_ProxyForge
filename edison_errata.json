@@ -1,0 +1,576 @@
+{
+   "12538374" : {
+      "desc" : {
+         "en" : "If this card is in your Graveyard during your Standby Phase and there are no Spell or Trap Cards on your side of the field, you can Special Summon this card to your side of the field. This effect cannot be activated if there is a face-up \"Treeborn Frog\" on your side of the field."
+      },
+      "name" : "Treeborn Frog"
+   },
+   "14087893" : {
+      "desc" : {
+         "en" : "Flip 1 face-up monster on the field into face-down Defense Position.",
+         "it" : "Scegli 1 mostro scoperto sul Terreno e mettilo coperto in Posizione di Difesa."
+      },
+      "name" : "Book of Moon"
+   },
+   "1475311" : {
+      "desc" : {
+         "en" : "Draw 2 cards, then remove from play 1 DARK monster from your hand. If you don't have any DARK monsters in your hand to remove, send all cards in your hand to the Graveyard."
+      },
+      "name" : "Allure of Darkness"
+   },
+   "14878871" : {
+      "desc" : {
+         "en" : "You can send this face-up card to the Graveyard to Special Summon 2 Level 3 or lower Beast-Type monsters from your Deck. Those monsters are destroyed during the End Phase.",
+         "it" : "Puoi mandare questa carta scoperta al Cimitero per Evocare tramite Evocazione Speciale 2 mostri di Tipo Bestia di Livello 3 o inferiore dal tuo Deck. Quei mostri vengono distrutti durante la End Phase."
+      },
+      "name" : "Rescue Cat"
+   },
+   "14943837" : {
+      "desc" : {
+         "en" : "When this card is Normal Summoned, you can Special Summon 1 monster with 500 or less ATK from your Graveyard in Attack Position. That monster's effect(s) is negated. This card cannot be used as a Synchro Material Monster, except for the Synchro Summon of a Dragon-Type Synchro Monster. The other Synchro Material Monster(s) cannot be Level 4."
+      },
+      "name" : "Debris Dragon"
+   },
+   "15341821" : {
+      "desc" : {
+         "en" : "When this card is sent to the Graveyard, Special Summon 2 \"Fluff Tokens\" (Plant-Type/WIND/Level 1/ATK 0/DEF 0) in Defense Position. These Tokens cannot be Tributed for a Tribute Summon during the turn they are Special Summoned."
+      },
+      "name" : "Dandylion"
+   },
+   "15800838" : {
+      "desc" : {
+         "en" : "Declare 1 card name. If your opponent has a declared card(s) in his/her hand, discard all of the declared card(s) to the Graveyard. Otherwise, you randomly discard 1 card from your hand.",
+         "it" : "Dichiara 1 nome di carta. Se quella carta è nella mano del tuo avversario, deve scartare al Cimitero tutte le copie di quella carta. Altrimenti, tu scarti 1 carta a caso dalla tua mano."
+      },
+      "name" : "Mind Crush"
+   },
+   "16255442" : {
+      "desc" : {
+         "en" : "Discard all the cards in your hand to the Graveyard, then select a number of LIGHT monsters from your Graveyard equal to the number of cards you discarded, and add them to your hand."
+      },
+      "name" : "Beckoning Light"
+   },
+   "19613556" : {
+      "desc" : {
+         "en" : "Destroys all Magic and Trap Cards on the field.",
+         "it" : "Distruggi tutte le Carte Magia e Trappola sul Terreno."
+      },
+      "name" : "Heavy Storm"
+   },
+   "2009101" : {
+      "desc" : {
+         "en" : "If you control a \"Blackwing\" monster other than \"Blackwing - Gale the Whirlwind\", you can Special Summon this card from your hand. Once per turn, you can halve the ATK and DEF of 1 face-up monster your opponent controls.",
+         "it" : "Se controlli un mostro \"Alanera\" diverso da \"Alanera - Gale il Turbine\", puoi Evocare tramite Evocazione Speciale questa carta dalla tua mano. Una volta per turno, puoi dimezzare l'ATK e il DEF di 1 mostro scoperto controllato dal tuo avversario."
+      },
+      "name" : "Blackwing - Gale the Whirlwind"
+   },
+   "20663556" : {
+      "desc" : {
+         "en" : "You can Tribute 1 monster to Special Summon 1 \"Frog\" monster from your Deck, except \"Frog the Jam\". \"Frog\" monsters, except \"Frog the Jam\", cannot be destroyed by battle.",
+         "it" : "Puoi offrire come Tributo 1 mostro per Evocare tramite Evocazione Speciale 1 mostro \"RANA\" dal tuo Deck, eccetto \"Rana che Fa \"Qua\"!\". I mostri \"RANA\", eccetto \"Rana che Fa \"Qua\"!\", non possono essere distrutti in battaglia."
+      },
+      "name" : "Substitoad"
+   },
+   "20932152" : {
+      "desc" : {
+         "en" : "You can send 1 monster from your hand to the Graveyard and Special Summon this card from your hand. You can substitute this card for any 1 \"Synchron\" Tuner monster for a Synchro Summon. This card cannot be used as a Synchro Material Monster, except for the Synchro Summon of a monster that lists a \"Synchron\" monster as a Tuner monster."
+      },
+      "name" : "Quickdraw Synchron"
+   },
+   "21502796" : {
+      "desc" : {
+         "en" : "FLIP: You can destroy 1 card on the field. Send the top 3 cards of your Deck to the Graveyard.",
+         "it" : "SCOPRI: Puoi distruggere 1 carta sul Terreno. Manda le prime 3 carte del tuo Deck al Cimitero."
+      },
+      "name" : "Ryko, Lightsworn Hunter"
+   },
+   "21785144" : {
+      "desc" : {
+         "en" : "This card gains 300 ATK and DEF for each \"Lightsworn\" monster with a different name in your Graveyard. During battle between this attacking card and a Defense Position monster whose DEF is lower than the ATK of this card, inflict the difference as Battle Damage to your opponent. During each of your End Phases, send the top 3 cards of your Deck to the Graveyard."
+      },
+      "name" : "Gragonith, Lightsworn Dragon"
+   },
+   "22624373" : {
+      "desc" : {
+         "en" : "You can change this card from face-up Attack Position to face-up Defense Position and destroy 1 Spell or Trap Card your opponent controls. If you activate this effect, this card's battle position cannot be changed until the end of your next turn, except with a card effect. During each of your End Phases, send the top 3 cards of your Deck to the Graveyard.",
+         "it" : "Puoi cambiare questa carta dalla Posizione di Attacco scoperta alla Posizione di Difesa scoperta e distruggere 1 Carta Magia o Trappola controllata dal tuo avversario. Se attivi questo effetto, la posizione di questa carta non può essere cambiata fino alla fine del tuo prossimo turno, eccetto con l'effetto di una carta. Durante ogni tua End Phase, manda le prime 3 carte del tuo Deck al Cimitero."
+      },
+      "name" : "Lyla, Lightsworn Sorceress"
+   },
+   "22835145" : {
+      "desc" : {
+         "en" : "This card cannot be Special Summoned. When this card is Normal Summoned, you can Special Summon 1 Level 4 or lower \"Blackwing\" monster from your Graveyard in face-up Defense Position."
+      },
+      "name" : "Blackwing - Blizzard the Far North"
+   },
+   "23205979" : {
+      "desc" : {
+         "en" : "This monster is not destroyed as a result of battle at any time, although damage calculation is applied normally. When this card is specifically designated as a target of the effect of a Magic, Trap, or Effect Monster Card, this card is immediately destroyed. When this card attacks your opponent's Life Points directly, 1 card is randomly selected from your opponent's hand and discarded to the Graveyard."
+      },
+      "name" : "Spirit Reaper"
+   },
+   "23693634" : {
+      "desc" : {
+         "en" : "1 Tuner + 1 or more non-Tuner monsters\nThis card gains 100 ATK for every Warrior-Type monster in any Graveyard. When this card is destroyed by battle and sent to the Graveyard, Special Summon 1 Warrior-Type monster from either player's Graveyard."
+      },
+      "name" : "Colossal Fighter"
+   },
+   "2420921" : {
+      "desc" : {
+         "en" : "This card gains 300 ATK for each \"Lightsworn\" monster with a different name in your Graveyard. During each of your End Phases, send the top 2 cards of your Deck to the Graveyard."
+      },
+      "name" : "Shire, Lightsworn Spirit"
+   },
+   "24508238" : {
+      "desc" : {
+         "en" : "By discarding this card from your hand to the Graveyard, remove from play 1 card from your opponent's Graveyard. This effect can be activated during either player's turn."
+      },
+      "name" : "D.D. Crow"
+   },
+   "26202165" : {
+      "desc" : {
+         "en" : "When this card is sent from the field to the Graveyard, select 1 monster with 1500 or less ATK from your Deck, show it to your opponent, and add it to your hand. Then shuffle your Deck.",
+         "it" : "Quando questa carta viene mandata dal Terreno al Cimitero, scegli 1 mostro con ATK di 1500 o inferiore dal tuo Deck, mostralo al tuo avversario e aggiungilo alla tua mano. Poi mischia il tuo Deck."
+      },
+      "name" : "Sangan"
+   },
+   "26205777" : {
+      "desc" : {
+         "en" : "When this card is Tribute Summoned successfully, randomly discard 1 card from your opponent's hand to the Graveyard. If the discarded card was a Monster Card, inflict damage to your opponent's Life Points equal to the Level of the monster x 100 points."
+      },
+      "name" : "Thestalos the Firestorm Monarch"
+   },
+   "26593852" : {
+      "desc" : {
+         "en" : "1 Tuner + 1 or more non-Tuner monsters\nIf this card battles a non-DARK monster, destroy that monster without applying damage calculation."
+      },
+      "name" : "Ally of Justice Catastor"
+   },
+   "27315304" : {
+      "desc" : {
+         "en" : "1 Tuner + 2 or more non-Tuner monsters\nWhen this card is Synchro Summoned, return up to 3 cards your opponent controls to the hand."
+      },
+      "name" : "Mist Wurm"
+   },
+   "29401950" : {
+      "desc" : {
+         "en" : "When your opponent Normal Summons, Flip Summons, or Special Summons a monster with an ATK of 1500 or more, the monster is destroyed and removed from play.",
+         "it" : "Puoi attivare questa carta solo quando il tuo avversario Evoca tramite Evocazione Normale, per Scoperta o Speciale un mostro con ATK di 1500 o superiore. Distruggi e rimuovi dal gioco quel mostro."
+      },
+      "name" : "Bottomless Trap Hole"
+   },
+   "31924889" : {
+      "desc" : {
+         "en" : "1 Tuner + 1 or more non-Tuner Spellcaster-Type monsters\nWhen this card is Synchro Summoned, place 2 Spell Counters on it. This card gains 1000 ATK for each Spell Counter on it. You can remove 1 Spell Counter from a card you control to destroy 1 card your opponent controls."
+      },
+      "name" : "Arcanite Magician"
+   },
+   "32646477" : {
+      "desc" : {
+         "en" : "1 Tuner + 1 or more non-Tuner monsters\nYou can Tribute 1 monster to inflict damage to your opponent equal to its Level x 200.",
+         "it" : "1 Tuner + 1 o più mostri non-Tuner\nPuoi offrire come Tributo 1 mostro per infliggere danno al tuo avversario pari al suo Livello x 200."
+      },
+      "name" : "Dark Strike Fighter"
+   },
+   "33420078" : {
+      "desc" : {
+         "en" : "You can return 1 card from your hand to the top of the Deck to Special Summon this card from the Graveyard. If you do, remove this card from play when it is removed from the field."
+      },
+      "name" : "Plaguespreader Zombie"
+   },
+   "33508719" : {
+      "desc" : {
+         "en" : "FLIP: Both you and your opponent discard all cards in your hands and draw 5 cards from your respective Decks."
+      },
+      "name" : "Morphing Jar"
+   },
+   "34717238" : {
+      "desc" : {
+         "en" : "Negate the activation and effect of an Effect Monster whose effect activated when Normal Summoned, and destroy that monster."
+      },
+      "name" : "Pulling the Rug"
+   },
+   "37520316" : {
+      "desc" : {
+         "en" : "Take control of 1 monster on your opponent's side of the field until the End Phase. This monster cannot declare an attack or be Tributed."
+      },
+      "name" : "Mind Control"
+   },
+   "37742478" : {
+      "desc" : {
+         "en" : "During your Main Phase, you can return this card from the field to its owner's hand. During either player's Damage Step, when a face-up LIGHT monster you control battles, you can send this card from your hand to the Graveyard to have that monster gain ATK equal to the ATK of the opponent's monster it is battling, until the End Phase."
+      },
+      "name" : "Honest"
+   },
+   "40044919" : {
+      "desc" : {
+         "en" : "When this card is Normal or Special Summoned, you can select and activate 1 of these effects: â Destroy Spell or Trap Cards on the field up to the number of \"Elemental Hero\" and \"Destiny Hero\" monsters you control (not counting this card). â Select and add 1 \"Elemental Hero\" or \"Destiny Hero\" monster from your Deck to your hand."
+      },
+      "name" : "Elemental HERO Stratos"
+   },
+   "41420027" : {
+      "desc" : {
+         "en" : "Pay half of your Life Points when your opponent either activates a Magic or Trap Card or summons a monster (including Special Summon) to negate the action and destroy the Magic Card, Trap Card, or summoned monster.",
+         "it" : "Paga metà dei tuoi Life Points quando il tuo avversario attiva una Carta Magia o Trappola o Evoca un mostro (inclusa l'Evocazione Speciale) per annullare l'azione e distruggere la Carta Magia, Trappola o il mostro Evocato."
+      },
+      "name" : "Solemn Judgment"
+   },
+   "42703248" : {
+      "desc" : {
+         "en" : "Returns all Magic and Trap Cards on the field to the respective owner's hands.",
+         "it" : "Fai ritornare tutte le Carte Magia e Trappola sul Terreno in mano ai rispettivi proprietari."
+      },
+      "name" : "Giant Trunade"
+   },
+   "43385557" : {
+      "desc" : {
+         "en" : "1 Tuner + 1 or more non-Tuner monsters\nDuring your End Phase, gain 600 Life Points for each face-up Psychic-Type monster you control."
+      },
+      "name" : "Magical Android"
+   },
+   "44095762" : {
+      "desc" : {
+         "en" : "When an opponent's monster attacks, negate the attack and destroy all opponent's monsters in Attack Position.",
+         "it" : "Puoi attivare questa carta solo quando un mostro dell'avversario dichiara un attacco. Distruggi tutti i mostri in Posizione di Attacco controllati dal tuo avversario."
+      },
+      "name" : "Mirror Force"
+   },
+   "44178886" : {
+      "desc" : {
+         "en" : "If this card attacks a Defense Position monster, return that monster to its owner's Deck before damage calculation. During each of your End Phases, send the top 3 cards of your Deck to the Graveyard.",
+         "it" : "Se questa carta attacca un mostro in Posizione di Difesa, fai ritornare quel mostro nel Deck del suo proprietario prima del calcolo dei danni. Durante ogni tua End Phase, manda le prime 3 carte del tuo Deck al Cimitero."
+      },
+      "name" : "Ehren, Lightsworn Monk"
+   },
+   "44330098" : {
+      "desc" : {
+         "en" : "When you take damage from a card your opponent controls while you control no cards, you can Special Summon this card from your hand. Then activate the appropriate effect, based on the type of damage:\nâ Battle Damage: Special Summon 1 \"Emissary of Darkness Token\" (Fairy-Type/LIGHT/Level 7/ATK ?/DEF ?). Its ATK and DEF are each equal to the amount of battle damage you took.\nâ Effect Damage: Inflict damage to your opponent equal to the amount of damage you took."
+      },
+      "name" : "Gorz the Emissary of Darkness"
+   },
+   "44508094" : {
+      "desc" : {
+         "en" : "1 Tuner + 1 or more non-Tuner monsters\nYou can Tribute this card to negate the activation of a Spell Card, Trap Card, or Effect Monster's effect that destroys a card(s) on the field, and destroy that card. If you negate an effect this way, you can Special Summon this card from your Graveyard during the End Phase.",
+         "it" : "1 Tuner + 1 o più mostri non-Tuner\nPuoi offrire come Tributo questa carta per annullare l'attivazione dell'effetto di una Carta Magia, Trappola o Mostro con Effetto che distrugge una o più carte sul Terreno, e distruggere quella carta. Se annulli un effetto in questo modo, puoi Evocare tramite Evocazione Speciale questa carta dal tuo Cimitero durante la End Phase."
+      },
+      "name" : "Stardust Dragon"
+   },
+   "47355498" : {
+      "desc" : {
+         "en" : "All \"Gravekeeper's\" monsters gain 500 ATK and DEF. Cards in either player's Graveyard cannot be removed from play. Negate the effects of Spells, Traps, and Effect Monsters that affect a card(s) in the Graveyard, except this card.",
+         "it" : "Tutti i mostri \"Custode di Tombe\" guadagnano 500 ATK e DEF. Le carte nei Cimiteri di entrambi i giocatori non possono essere rimosse dal gioco. Annulla gli effetti delle Carte Magia, Trappola o Mostro con Effetto che influenzano carte nel Cimitero, eccetto questa carta."
+      },
+      "name" : "Necrovalley"
+   },
+   "48686504" : {
+      "desc" : {
+         "en" : "Once per turn, you can Tribute 1 face-up Plant-Type monster to Special Summon 1 Plant-Type monster from your Deck."
+      },
+      "name" : "Lonefire Blossom"
+   },
+   "49003716" : {
+      "desc" : {
+         "en" : "If you control a \"Blackwing\" monster other than \"Blackwing - Bora the Spear\", you can Special Summon this card from your hand. During battle between this attacking card and a Defense Position monster whose DEF is lower than the ATK of this card, inflict the difference as Battle Damage to your opponent."
+      },
+      "name" : "Blackwing - Bora the Spear"
+   },
+   "4929256" : {
+      "desc" : {
+         "en" : "When this card is Tribute Summoned successfully, you can destroy up to 2 Spell or Trap Cards on the field."
+      },
+      "name" : "Mobius the Frost Monarch"
+   },
+   "50321796" : {
+      "desc" : {
+         "en" : "1 Tuner + 1 or more non-Tuner monsters\nYou can discard any number of cards to the Graveyard to return the same number of cards from the field to the hand.",
+         "it" : "1 Tuner + 1 o più mostri non-Tuner\nPuoi scartare un qualsiasi numero di carte al Cimitero per far ritornare lo stesso numero di carte dal Terreno nella mano."
+      },
+      "name" : "Brionac, Dragon of the Ice Barrier"
+   },
+   "5318639" : {
+      "desc" : {
+         "en" : "Destroy 1 Magic or Trap Card on the field."
+      },
+      "name" : "Mystical Space Typhoon"
+   },
+   "53567095" : {
+      "desc" : {
+         "en" : "By Tributing 1 Winged Beast-Type monster on your side of the field, destroy 2 cards on the field."
+      },
+      "name" : "Icarus Attack"
+   },
+   "53582587" : {
+      "desc" : {
+         "en" : "You can activate this card when a monster is Summoned (including Flip Summon and Special Summon). Destroy all monsters on the field.",
+         "it" : "Puoi attivare questa carta solo quando viene Evocato un mostro. Distruggi tutti i mostri sul Terreno."
+      },
+      "name" : "Torrential Tribute"
+   },
+   "57728570" : {
+      "desc" : {
+         "en" : "Tribute 1 DARK monster with 1000 or less ATK. Check all monsters on your opponent's side of the field, your opponent's hand, and all cards they draw (until the end of your opponent's 3rd turn after this card's activation), and destroy all monsters with 1500 or more ATK.",
+         "it" : "Offri come Tributo 1 mostro OSCURITÀ con ATK di 1000 o inferiore. Controlla tutti i mostri sul Terreno del tuo avversario, nella mano del tuo avversario e tutte le carte che pesca (fino alla fine del 3° turno del tuo avversario dopo l'attivazione di questa carta), e distruggi tutti i mostri con ATK di 1500 o superiore."
+      },
+      "name" : "Crush Card Virus"
+   },
+   "57774843" : {
+      "desc" : {
+         "en" : "This card cannot be Normal Summoned or Set. This card cannot be Special Summoned except by having 4 or more \"Lightsworn\" monsters with different names in your Graveyard. You can pay 1000 Life Points to destroy all other cards on the field. During each of your End Phases, send the top 4 cards of your Deck to the Graveyard.",
+         "it" : "Questa carta non può essere Evocata tramite Evocazione Normale o Posizionata. Questa carta non può essere Evocata tramite Evocazione Speciale se non avendo 4 o più mostri \"Fedele della Luce\" con nomi diversi nel tuo Cimitero. Puoi pagare 1000 Life Points per distruggere tutte le altre carte sul Terreno. Durante ogni tua End Phase, manda le prime 4 carte del tuo Deck al Cimitero."
+      },
+      "name" : "Judgment Dragon"
+   },
+   "58120309" : {
+      "desc" : {
+         "en" : "Activate only when an effect is activated that would destroy 2 or more cards you control. Negate the effect and destroy that card. Then, you can Special Summon 1 \"Stardust Dragon\" from your Extra Deck."
+      },
+      "name" : "Starlight Road"
+   },
+   "58820853" : {
+      "desc" : {
+         "en" : "When this card destroys an opponent's monster by battle and sends it to the Graveyard, you can Special Summon 1 \"Blackwing\" monster with 1500 or less ATK from your Deck. That monster's effect(s) is negated."
+      },
+      "name" : "Blackwing - Shura the Blue Flame"
+   },
+   "58996430" : {
+      "desc" : {
+         "en" : "This card cannot be Normal Summoned or Set. When this card is sent from your Deck to the Graveyard, Special Summon it.",
+         "it" : "Questa carta non può essere Evocata tramite Evocazione Normale o Posizionata. Quando questa carta viene mandata dal tuo Deck al Cimitero, Evocala tramite Evocazione Speciale."
+      },
+      "name" : "Wulf, Lightsworn Beast"
+   },
+   "59019082" : {
+      "desc" : {
+         "en" : "Each time a card(s) is sent from your Deck to the Graveyard by the effect of a \"Lightsworn\" monster you control, except \"Garoth, Lightsworn Warrior\", send the top 2 cards of your Deck to the Graveyard. Then, draw 1 card for each \"Lightsworn\" monster sent to the Graveyard by this effect.",
+         "it" : "Ogni volta che le carte vengono mandate dal tuo Deck al Cimitero dall'effetto di un mostro \"Fedele della Luce\" controllato da te, eccetto \"Garoth, Guerriero Fedele della Luce\", manda le prime 2 carte del tuo Deck al Cimitero. Poi pesca 1 carta per ogni mostro \"Fedele della Luce\" mandato al Cimitero da questo effetto."
+      },
+      "name" : "Garoth, Lightsworn Warrior"
+   },
+   "60682203" : {
+      "desc" : {
+         "en" : "This card can only be activated at the start of Main Phase 1. Until your next turn, neither you nor your opponent can play or Set any Magic or Trap Cards.",
+         "it" : "Questa carta può essere attivata solo all'inizio della Main Phase 1. Fino al tuo prossimo turno, né tu né il tuo avversario potete giocare o Posizionare Carte Magia o Trappola."
+      },
+      "name" : "Cold Wave"
+   },
+   "63665875" : {
+      "desc" : {
+         "en" : "When this card inflicts Battle Damage to your opponent, send the top card of their Deck to the Graveyard. When this card is sent from the field to the Graveyard, add 1 Zombie-Type monster with 1200 or less DEF from your Deck to your hand."
+      },
+      "name" : "Goblin Zombie"
+   },
+   "64697231" : {
+      "desc" : {
+         "en" : "You can activate this card only when your opponent has 4 or more cards in his/her hand. Look at your opponent's hand, then select 1 Monster Card and return it to its owner's Deck. The Deck is then shuffled."
+      },
+      "name" : "Trap Dustshoot"
+   },
+   "65192027" : {
+      "desc" : {
+         "en" : "This card cannot be Normal Summoned or Set. This card cannot be Special Summoned except by having exactly 3 DARK monsters in your Graveyard. You can remove from play 1 DARK monster from your Graveyard to destroy 1 card on the field."
+      },
+      "name" : "Dark Armed Dragon"
+   },
+   "691925" : {
+      "desc" : {
+         "en" : "Discard 1 \"Lightsworn\" monster. Draw 2 cards, then send the top 2 cards of your Deck to the Graveyard.",
+         "it" : "Scarta 1 mostro \"Fedele della Luce\". Pesca 2 carte, poi manda le prime 2 carte del tuo Deck al Cimitero."
+      },
+      "name" : "Solar Recharge"
+   },
+   "70095155" : {
+      "desc" : {
+         "en" : "If there is a monster on your opponent's side of the field and there are no monsters on your side of the field, you can Special Summon this card from your hand."
+      },
+      "name" : "Cyber Dragon"
+   },
+   "70342110" : {
+      "desc" : {
+         "en" : "Activate only when your opponent declares an attack. Remove from play the attacking monster."
+      },
+      "name" : "Dimensional Prison"
+   },
+   "70583986" : {
+      "desc" : {
+         "en" : "1 Tuner + 1 or more non-Tuner WATER monsters\nOnce per turn, you can select any number of face-up cards you control and return them to the owner's hand. For each card returned to the owner's hand by this effect, this card gains 500 ATK until the End Phase.",
+         "it" : "1 Tuner + 1 o più mostri ACQUA non-Tuner\nUna volta per turno, puoi scegliere un qualsiasi numero di carte scoperte che controlli e farle ritornare in mano al proprietario. Per ogni carta fatta ritornare in mano al proprietario da questo effetto, questa carta guadagna 500 ATK fino alla End Phase."
+      },
+      "name" : "Dewloren, Tiger King of the Ice Barrier"
+   },
+   "70780151" : {
+      "desc" : {
+         "en" : "1 Tuner + 1 or more non-Tuner monsters\nWhen this card destroys a monster by battle and sends it to the Graveyard, gain Life Points equal to that monster's original ATK. You can pay 1000 Life Points to negate the activation of a Spell or Trap Card that targets 1 Psychic-Type monster, and destroy it."
+      },
+      "name" : "Thought Ruler Archfiend"
+   },
+   "70902743" : {
+      "desc" : {
+         "en" : "1 Tuner + 1 or more non-Tuner monsters\nIf this card attacks a Defense Position monster your opponent controls, destroy all Defense Position monsters your opponent controls after damage calculation. During your End Phase, destroy all other monsters you control that did not declare an attack this turn."
+      },
+      "name" : "Red Dragon Archfiend"
+   },
+   "71413901" : {
+      "desc" : {
+         "en" : "When this card is successfully Normal Summoned, put 1 Spell Counter on it (max. 1). Increase the ATK of this monster by 300 points for each Spell Counter on this card. Also, you can remove 1 Spell Counter from this card to destroy 1 Spell Card or Trap Card on the field."
+      },
+      "name" : "Breaker the Magical Warrior"
+   },
+   "71564252" : {
+      "desc" : {
+         "en" : "Neither player can add cards from their Deck to their hand except by drawing them. You can send this face-up card to the Graveyard to negate the Special Summon of 1 of your opponent monsters, and destroy it."
+      },
+      "name" : "Thunder King Rai-Oh"
+   },
+   "7183277" : {
+      "desc" : {
+         "en" : "\"Lightsworn\" monsters cannot be targeted by effects. During each of your End Phases, send the top 2 cards of your Deck to the Graveyard."
+      },
+      "name" : "Aurkus, Lightsworn Druid"
+   },
+   "72714392" : {
+      "desc" : {
+         "en" : "If this card is face-up on the field, you cannot use it for a Synchro Summon. If this card is in your Graveyard, you can remove from play this card plus 1 non-Tuner \"Blackwing\" monster in your Graveyard, and Special Summon 1 \"Blackwing\" Synchro Monster from your Extra Deck whose Level equals the total Levels of the removed monsters. The effect(s) of that Synchro Monster is negated."
+      },
+      "name" : "Blackwing - Vayu the Emblem of Honor"
+   },
+   "73125233" : {
+      "desc" : {
+         "en" : "When this card is Tribute Summoned, return 1 card on the field to the top of its owner's Deck."
+      },
+      "name" : "Raiza the Storm Monarch"
+   },
+   "73580472" : {
+      "desc" : {
+         "en" : "1 Tuner + 1 or more non-Tuner monsters\nWhen this card is Synchro Summoned, you can destroy all cards on the field. Once per turn, you can remove from play 1 Plant-Type monster from your Graveyard to change 1 monster your opponent controls to face-up Attack Position, and reduce its ATK to 0 until the End Phase."
+      },
+      "name" : "Black Rose Dragon"
+   },
+   "7391448" : {
+      "desc" : {
+         "en" : "1 Tuner + 1 or more non-Tuner monsters\nWhen this card destroys an opponent's monster by battle and sends it to the Graveyard, you can Special Summon that monster to your side of the field in face-up Defense Position.",
+         "it" : "1 Tuner + 1 o più mostri non-Tuner\nQuando questa carta distrugge un mostro dell'avversario in battaglia e lo manda al Cimitero, puoi Evocare tramite Evocazione Speciale quel mostro sul tuo Terreno scoperto in Posizione di Difesa."
+      },
+      "name" : "Goyo Guardian"
+   },
+   "77565204" : {
+      "desc" : {
+         "en" : "Send, from your Deck to the Graveyard, Fusion Material Monsters that are listed on a Fusion Monster Card, and select that 1 Fusion Monster from your Extra Deck. Special Summon a Fusion Monster with the same name as the selected Fusion Monster during your 2nd Standby Phase after this card's activation. (This Special Summon is treated as a Fusion Summon.) When this card is removed from the field, destroy that monster. When that monster is destroyed, destroy this card.",
+         "it" : "Manda dal tuo Deck al Cimitero i Mostri Materiale da Fusione indicati su una Carta Mostro Fusione, e scegli quel Mostro Fusione dal tuo Extra Deck. Evoca Specialmente il Mostro Fusione scelto sul tuo Terreno durante la tua 2ª Standby Phase dopo l'attivazione di questa carta. (Questa Evocazione Speciale viene considerata come un'Evocazione per Fusione.) Quando questa carta viene rimossa dal Terreno, distruggi quel mostro. Quando quel mostro viene distrutto, distruggi questa carta."
+      },
+      "name" : "Future Fusion"
+   },
+   "79229522" : {
+      "desc" : {
+         "en" : "\"Cyber Dragon\" + 1 or more Machine-Type monsters\nThis monster cannot be used as a Fusion Material Monster. You can only Special Summon this card from your Extra Deck by sending the above cards from either side of the field to the Graveyard. (You do not use \"Polymerization\".) The original ATK of this card is equal to 1000 x the number of Fusion Material Monsters used to Special Summon it."
+      },
+      "name" : "Chimeratech Fortress Dragon"
+   },
+   "81439174" : {
+      "desc" : {
+         "en" : "Select 1 monster from your Deck and send it to the Graveyard."
+      },
+      "name" : "Foolish Burial"
+   },
+   "82732705" : {
+      "desc" : {
+         "en" : "Pay 1000 Life Points. As long as this card remains face-up on the field, negate the effects of all face-up Effect Monsters on the field."
+      },
+      "name" : "Skill Drain"
+   },
+   "83725008" : {
+      "desc" : {
+         "en" : "During the End Phase, if a card(s) was sent from your Deck to the Graveyard by the effect of a \"Lightsworn\" card this turn, inflict 500 damage to your opponent and gain 500 Life Points."
+      },
+      "name" : "Jenis, Lightsworn Mender"
+   },
+   "85087012" : {
+      "desc" : {
+         "en" : "Once per turn, you can send up to 3 cards from the top of your Deck to the Graveyard. This card gains 500 ATK for each card sent to the Graveyard this way, until the end of this turn. When this card on your side of the field is destroyed and sent to your Graveyard, draw 1 card."
+      },
+      "name" : "Card Trooper"
+   },
+   "85215458" : {
+      "desc" : {
+         "en" : "When a \"Blackwing\" monster you control attacks or is attacked, you can send this card from your hand to the Graveyard during the Damage Step to have that monster gain 1400 ATK until the End Phase."
+      },
+      "name" : "Blackwing - Kalut the Moon Shadow"
+   },
+   "87910978" : {
+      "desc" : {
+         "en" : "Pay 800 Life Points. Select 1 face-up monster your opponent controls. Take control of it until the End Phase.",
+         "it" : "Paga 800 Life Points. Scegli 1 mostro scoperto controllato dal tuo avversario. Prendi il controllo del mostro scelto fino alla End Phase."
+      },
+      "name" : "Brain Control"
+   },
+   "9126351" : {
+      "desc" : {
+         "en" : "You can discard 1 WATER monster to Special Summon this card from your hand. When this card is Summoned, you can select and send 1 Level 2 or lower Aqua-Type WATER monster from your Deck or your side of the field to the Graveyard. Once per turn, you can return 1 monster you control to your hand to Normal Summon 1 \"Frog\" monster, except \"Swap Frog\" or \"Frog the Jam\", in addition to your Normal Summon or Set this turn."
+      },
+      "name" : "Swap Frog"
+   },
+   "92826944" : {
+      "desc" : {
+         "en" : "You can remove from play this card from your Graveyard to Special Summon 1 Zombie-Type monster from your Graveyard."
+      },
+      "name" : "Mezuki"
+   },
+   "93016201" : {
+      "desc" : {
+         "en" : "Pay 800 Life Points to negate a Special Summon of a monster and the effect of a card that Special Summons a monster and destroy it. Both you and your opponent can use this effect as long as this card remains face-up on the field.",
+         "it" : "Paga 800 Life Points per annullare l'Evocazione Speciale di un mostro e l'effetto di una carta che Evoca Specialmente un mostro e distruggila. Sia tu che il tuo avversario potete usare questo effetto fino a quando questa carta rimane scoperta sul Terreno."
+      },
+      "name" : "Royal Oppression"
+   },
+   "9411399" : {
+      "desc" : {
+         "en" : "By removing from play this card while it's in your Graveyard, select 1 \"Destiny Hero - Malicious\" from your Deck, and Special Summon it."
+      },
+      "name" : "Destiny HERO - Malicious"
+   },
+   "94381039" : {
+      "desc" : {
+         "en" : "When you Tribute Summon this card by Tributing a \"Lightsworn\" monster, you can send the top 4 cards of your Deck to the Graveyard to destroy up to 2 cards your opponent controls.",
+         "it" : "Quando Evochi tramite Evocazione per Tributo questa carta offrendo come Tributo 1 mostro \"Fedele della Luce\", puoi mandare le prime 4 carte del tuo Deck al Cimitero per distruggere fino a 2 carte controllate dal tuo avversario."
+      },
+      "name" : "Celestia, Lightsworn Angel"
+   },
+   "94886282" : {
+      "desc" : {
+         "en" : "Send the top 3 cards of your Deck to the Graveyard. Add 1 Level 4 or lower \"Lightsworn\" monster from your Deck to your hand.",
+         "it" : "Manda le prime 3 carte del tuo Deck al Cimitero. Aggiungi 1 mostro \"Fedele della Luce\" di Livello 4 o inferiore dal tuo Deck alla tua mano."
+      },
+      "name" : "Charge of the Light Brigade"
+   },
+   "95503687" : {
+      "desc" : {
+         "en" : "Once per turn, you can discard 1 card to Special Summon 1 Level 4 or lower \"Lightsworn\" monster from your Graveyard. During each of your End Phases, send the top 3 cards of your Deck to the Graveyard.",
+         "it" : "Una volta per turno, puoi scartare 1 carta per Evocare tramite Evocazione Speciale 1 mostro \"Fedele della Luce\" di Livello 4 o inferiore dal tuo Cimitero. Durante ogni tua End Phase, manda le prime 3 carte del tuo Deck al Cimitero."
+      },
+      "name" : "Lumina, Lightsworn Summoner"
+   },
+   "9596126" : {
+      "desc" : {
+         "en" : "This card can only be Special Summoned by removing 1 LIGHT and 1 DARK monster in your Graveyard from play. Once during each of your turns, you can remove 1 face-up monster on the field from play. If you activate this effect, this card cannot attack during this turn."
+      },
+      "name" : "Chaos Sorcerer"
+   },
+   "96235275" : {
+      "desc" : {
+         "en" : "If this card attacks an opponent's monster, it gains 300 ATK during the Damage Step only. During each of your End Phases, send the top 2 cards of your Deck to the Graveyard.",
+         "it" : "Se questa carta attacca un mostro dell'avversario, guadagna 300 ATK solo durante la Damage Step. Durante ogni tua End Phase, manda le prime 2 carte del tuo Deck al Cimitero."
+      },
+      "name" : "Jain, Lightsworn Paladin"
+   },
+   "9748752" : {
+      "desc" : {
+         "en" : "When this card is Tribute Summoned, remove from play 1 card on the field. If it was a DARK Monster Card, inflict 1000 damage to your opponent."
+      },
+      "name" : "Caius the Shadow Monarch"
+   },
+   "98777036" : {
+      "desc" : {
+         "en" : "You can Special Summon this card from your hand when you take Battle Damage. This card gains 600 ATK and DEF for each card in your hand. Once per turn, you can send 1 monster from your hand to the Graveyard to take control of 1 face-up monster your opponent controls with the same Level as the sent monster. Once per turn, you can select 1 monster in your Graveyard; this card's Level becomes the same as that monster's, until the End Phase."
+      },
+      "name" : "Tragoedia"
+   }
+}
