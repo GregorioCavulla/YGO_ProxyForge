@@ -412,6 +412,7 @@ select:focus {
 
 .proxy-card-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
@@ -457,6 +458,31 @@ select:focus {
   background: var(--danger);
   border-color: var(--danger);
   color: #fff;
+}
+
+.btn-errata {
+  width: auto;
+  padding: 0 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.btn-errata.is-on {
+  background: rgba(212, 162, 62, 0.2);
+  border-color: var(--accent, #d4a23e);
+  color: #f3c86a;
+}
+
+.btn-errata.is-on:hover {
+  background: rgba(212, 162, 62, 0.32);
+}
+
+.btn-errata[hidden] {
+  display: none;
 }
 
 .app-footer {

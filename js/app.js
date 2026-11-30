@@ -8,7 +8,7 @@ import { parseDeckInput } from './parser.js';
 import { resolveDeckCards } from './api.js';
 import { mapYgoProToRenderModel } from './model.js';
 import { initCatalog } from './catalog.js';
-import { initEdisonErrata } from './errata.js';
+import { initEdisonErrata, getEdisonErrataOverride } from './errata.js';
 import { preloadCoreAssets, initAdaptiveFavicon } from './assets.js';
 import { renderCard } from './renderer.js';
 import { exportDeckToPdf } from './pdf.js';
@@ -121,15 +121,30 @@ function updateTotalBadge() {
   dom.exportPdfBtn.disabled = state.deck.length === 0 || state.isLoading;
 }
 
+function syncCardErrataButton(item) {
+  if (!item.errataBtn) return;
+  const hasErrata = Boolean(getEdisonErrataOverride(item.cardJson.id, state.lang));
+  item.errataBtn.hidden = !hasErrata;
+  if (!hasErrata) return;
+
+  const isOn = item.useEdisonErrata ?? state.useEdisonErrata;
+  item.errataBtn.classList.toggle('is-on', isOn);
+  item.errataBtn.setAttribute('aria-pressed', String(isOn));
+  item.errataBtn.textContent = t(state.lang, isOn ? 'cardErrataOn' : 'cardErrataOff');
+  item.errataBtn.title = t(state.lang, 'cardErrataTooltip');
+}
+
 /**
  * Rebuilds CardRenderModel for an item (preserving customArtUrl if set) and re-renders its canvas.
  */
 async function renderDeckItem(item) {
+  const effectiveErrata = item.useEdisonErrata ?? state.useEdisonErrata;
+  syncCardErrataButton(item);
   const model = mapYgoProToRenderModel(
     item.cardJson,
     state.lang,
     item.artIndex,
-    state.useEdisonErrata
+    effectiveErrata
   );
   if (item.customArtUrl) {
     model.artworkUrl = item.customArtUrl;
@@ -227,9 +242,20 @@ function createCardElement(item) {
     artGroup.append(prevArtBtn, artLabel, nextArtBtn);
   }
 
-  // Action buttons: custom art upload + remove
+  // Action buttons: per-card errata + custom art upload + remove
   const actionsGroup = document.createElement('div');
   actionsGroup.className = 'card-actions-group';
+
+  const errataBtn = document.createElement('button');
+  errataBtn.type = 'button';
+  errataBtn.className = 'btn-mini btn-errata';
+  item.errataBtn = errataBtn;
+  syncCardErrataButton(item);
+  errataBtn.addEventListener('click', async () => {
+    const current = item.useEdisonErrata ?? state.useEdisonErrata;
+    item.useEdisonErrata = !current;
+    await renderDeckItem(item);
+  });
 
   const uploadLabel = document.createElement('label');
   uploadLabel.className = 'btn-mini btn-upload-art';
@@ -265,7 +291,7 @@ function createCardElement(item) {
     updateTotalBadge();
   });
 
-  actionsGroup.append(uploadLabel, removeBtn);
+  actionsGroup.append(errataBtn, uploadLabel, removeBtn);
   controls.append(qtyGroup, artGroup, actionsGroup);
   cardEl.append(canvasWrap, controls);
 
@@ -311,9 +337,11 @@ async function handleLoadDeck() {
       cardJson,
       qty: entry.qty,
       artIndex: entry.artIndex,
+      useEdisonErrata: null,
       customArtUrl: null,
       model: null,
       canvas: null,
+      errataBtn: null,
     }));
 
     renderPreviewGrid();
@@ -403,6 +431,9 @@ function bindEvents() {
   dom.loadDeckBtn.addEventListener('click', handleLoadDeck);
   dom.edisonErrataToggle.addEventListener('change', async (e) => {
     state.useEdisonErrata = e.target.checked;
+    for (const item of state.deck) {
+      item.useEdisonErrata = null;
+    }
     if (state.deck.length > 0) {
       await rerenderAllCards();
     }
