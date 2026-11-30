@@ -74,6 +74,50 @@ function parseYdk(raw) {
   }));
 }
 
+const SECTION_HEADER_KEYWORDS = new Set([
+  // Deck sections
+  'main', 'main deck', 'maindeck',
+  'extra', 'extra deck', 'extradeck',
+  'side', 'side deck', 'sidedeck',
+  'deck', 'total', 'cards', 'carte',
+  // Monster headers (IT, EN, FR, DE, PT)
+  'monster', 'monsters', 'monster card', 'monster cards',
+  'mostro', 'mostri', 'carta mostro', 'carte mostro',
+  'monstre', 'monstres', 'carte monstre', 'cartes monstre',
+  'monstro', 'monstros', 'monsterkarte', 'monsterkarten',
+  // Spell headers
+  'spell', 'spells', 'spell card', 'spell cards',
+  'magia', 'magie', 'magias', 'carta magia', 'carte magia',
+  'carte magie', 'cartes magie', 'zauber', 'zauberkarte', 'zauberkarten',
+  // Trap headers
+  'trap', 'traps', 'trap card', 'trap cards',
+  'trappola', 'trappole', 'carta trappola', 'carte trappola',
+  'piège', 'pièges', 'piege', 'pieges', 'carte piège', 'cartes piège',
+  'falle', 'fallenkarte', 'fallenkarten', 'armadilha', 'armadilhas',
+  // Extra / subtype section headers
+  'fusion', 'fusions', 'fusione', 'fusioni',
+  'synchro', 'synchros', 'xyz', 'link', 'pendulum',
+  'ritual', 'rituali', 'tuner',
+]);
+
+/**
+ * Returns true if a free-text line is a decklist section header (e.g. "Main Deck (40)", "=== Extra ===", "Mostri:")
+ * or decorative separator rather than a card name.
+ */
+function isSectionHeaderLine(line) {
+  if (/^[-=*_~.:#\s]+$/.test(line)) return true;
+
+  const normalized = line
+    .replace(/^[-=*_~#\s]+|[-=*_~:\s]+$/g, '')
+    .replace(/(?:\(\s*\d+\s*\)|\[\s*\d+\s*\]|:\s*\d+)\s*$/g, '')
+    .replace(/^[-=*_~#\s]+|[-=*_~:\s]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+  return SECTION_HEADER_KEYWORDS.has(normalized);
+}
+
 /**
  * Parses free-form text lines into card query descriptors.
  * Supports:
@@ -88,6 +132,10 @@ function parseFreeText(raw) {
   for (const line of lines) {
     let trimmed = line.trim();
     if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('//') || trimmed.startsWith('!')) {
+      continue;
+    }
+
+    if (isSectionHeaderLine(trimmed)) {
       continue;
     }
 
