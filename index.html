@@ -125,20 +125,6 @@
           Genera e Scarica PDF
         </button>
       </section>
-
-      <section class="panel">
-        <h2 data-i18n="catalogTitle">Registro Set (GPRX)</h2>
-        <p id="catalog-stats" class="status-message status-info"></p>
-        <div class="btn-row">
-          <button id="catalog-export-btn" type="button" class="btn btn-secondary" data-i18n="catalogExportBtn">
-            Esporta JSON
-          </button>
-          <button id="catalog-import-btn" type="button" class="btn btn-secondary" data-i18n="catalogImportBtn">
-            Importa JSON
-          </button>
-          <input id="catalog-import-input" type="file" accept=".json,application/json" hidden />
-        </div>
-      </section>
     </aside>
 
     <main class="preview-area">
@@ -170,6 +156,27 @@
       </div>
 
       <div id="preview-grid" class="preview-grid"></div>
+
+      <footer class="app-footer">
+        <div class="footer-links">
+          <a
+            href="https://github.com/GregorioCavulla/YGO_ProxyForge"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="footerRepoLink"
+          >Repository GitHub (GregorioCavulla/YGO_ProxyForge)</a>
+          <span aria-hidden="true">·</span>
+          <a
+            href="https://github.com/GregorioCavulla/YGO_ProxyForge/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="reportBugBtn"
+          >Segnala un Bug / Issue</a>
+        </div>
+        <p class="footer-disclaimer" data-i18n="footerDisclaimer">
+          Disclaimer: strumento fan-made gratuito per solo playtest amichevole. Non affiliato a Konami, Studio Dice o Shueisha. Le proxy generate non devono mai essere vendute né utilizzate in tornei ufficiali sanzionati.
+        </p>
+      </footer>
     </main>
   </div>
 </body>

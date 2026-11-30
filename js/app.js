@@ -7,12 +7,7 @@ import { t, SUPPORTED_LANGS } from './i18n.js';
 import { parseDeckInput } from './parser.js';
 import { resolveDeckCards } from './api.js';
 import { mapYgoProToRenderModel } from './model.js';
-import {
-  initCatalog,
-  getCatalogStats,
-  exportCatalogJson,
-  importCatalogJson,
-} from './catalog.js';
+import { initCatalog } from './catalog.js';
 import { preloadCoreAssets } from './assets.js';
 import { renderCard } from './renderer.js';
 import { exportDeckToPdf } from './pdf.js';
@@ -66,11 +61,6 @@ function cacheDom() {
   dom.pdfCropMarks = document.getElementById('pdf-crop-marks');
   dom.exportPdfBtn = document.getElementById('export-pdf-btn');
 
-  dom.catalogStats = document.getElementById('catalog-stats');
-  dom.catalogExportBtn = document.getElementById('catalog-export-btn');
-  dom.catalogImportBtn = document.getElementById('catalog-import-btn');
-  dom.catalogImportInput = document.getElementById('catalog-import-input');
-
   dom.previewGrid = document.getElementById('preview-grid');
   dom.previewEmpty = document.getElementById('preview-empty');
   dom.totalCardsBadge = document.getElementById('total-cards-badge');
@@ -91,16 +81,6 @@ function applyTranslations() {
   });
 
   updateTotalBadge();
-  updateCatalogBadge();
-}
-
-function updateCatalogBadge() {
-  if (!dom.catalogStats) return;
-  const stats = getCatalogStats();
-  dom.catalogStats.textContent = t(state.lang, 'catalogStats', {
-    prefix: stats.prefix,
-    count: stats.count,
-  });
 }
 
 function setStatus(message, type = 'info') {
@@ -143,7 +123,6 @@ async function renderDeckItem(item) {
 
 async function rerenderAllCards() {
   await Promise.all(state.deck.map((item) => renderDeckItem(item)));
-  updateCatalogBadge();
 }
 
 function createCardElement(item) {
@@ -280,7 +259,6 @@ function renderPreviewGrid() {
     dom.previewGrid.appendChild(cardEl);
   }
   updateTotalBadge();
-  updateCatalogBadge();
 }
 
 async function handleLoadDeck() {
@@ -505,39 +483,6 @@ function bindEvents() {
       dom.exportPdfBtn.disabled = false;
     }
   });
-
-  // Set Catalog Export / Import (prefix GPRX remains fixed in js/catalog.js)
-  dom.catalogExportBtn.addEventListener('click', () => {
-    const json = exportCatalogJson();
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'catalog.json';
-    a.click();
-    URL.revokeObjectURL(url);
-  });
-
-  dom.catalogImportBtn.addEventListener('click', () => dom.catalogImportInput.click());
-  dom.catalogImportInput.addEventListener('change', (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const stats = importCatalogJson(String(reader.result || ''));
-        updateCatalogBadge();
-        setStatus(t(state.lang, 'catalogImportedMsg', { count: stats.count }), 'success');
-        if (state.deck.length > 0) {
-          await rerenderAllCards();
-        }
-      } catch {
-        setStatus(t(state.lang, 'catalogImportError'), 'error');
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  });
 }
 
 async function init() {
@@ -545,7 +490,6 @@ async function init() {
   applyTranslations();
   bindEvents();
   await Promise.all([preloadCoreAssets(), initCatalog()]);
-  updateCatalogBadge();
 }
 
 document.addEventListener('DOMContentLoaded', init);

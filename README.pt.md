@@ -1,7 +1,7 @@
 <div align="center">
 
-[![English](https://img.shields.io/badge/🇬🇧_English-EN-1e293b?style=flat-square)](./README.md)
-[![Italiano](https://img.shields.io/badge/🇮🇹_Italiano-IT-1e293b?style=flat-square)](./README.it.md)
+[![Italiano](https://img.shields.io/badge/🇮🇹_Italiano-IT-1e293b?style=flat-square)](./README.md)
+[![English](https://img.shields.io/badge/🇬🇧_English-EN-1e293b?style=flat-square)](./README.en.md)
 [![Français](https://img.shields.io/badge/🇫🇷_Français-FR-1e293b?style=flat-square)](./README.fr.md)
 [![Deutsch](https://img.shields.io/badge/🇩🇪_Deutsch-DE-1e293b?style=flat-square)](./README.de.md)
 [![Português](https://img.shields.io/badge/🇵🇹_Português-ativo-22c55e?style=flat-square)](./README.pt.md)
