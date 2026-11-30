@@ -1,0 +1,19 @@
+# Editor & IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Dependencies & logs
+node_modules/
+*.log
+
+# Local prompt / scratch notes
+prompt.md
+

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YGO Edison Proxy Forge</title>
+  <link rel="stylesheet" href="./css/style.css?v=3" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <header class="brand-header">
+        <div>
+          <h1 data-i18n="appTitle">YGO Edison Proxy Forge</h1>
+          <p class="subtitle" data-i18n="appSubtitle">Generatore Proxy Formato Edison (Pre-Xyz)</p>
+        </div>
+        <div class="lang-picker">
+          <label for="lang-select" class="sr-only" data-i18n="langLabel">Lingua</label>
+          <select id="lang-select" aria-label="Lingua">
+            <option value="it" selected>IT</option>
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+            <option value="de">DE</option>
+            <option value="pt">PT</option>
+          </select>
+        </div>
+      </header>
+
+      <section class="panel">
+        <h2 data-i18n="deckInputTitle">Importa Deck</h2>
+        <textarea
+          id="deck-input"
+          rows="7"
+          data-i18n-placeholder="deckPlaceholder"
+          placeholder="Incolla lista carte o link ydke://..."
+        ></textarea>
+
+        <div id="ydk-dropzone" class="dropzone" tabindex="0" role="button">
+          <span data-i18n="dropzoneText">Trascina qui un file .ydk oppure clicca per selezionarlo</span>
+          <input id="ydk-file-input" type="file" accept=".ydk,.txt" hidden />
+        </div>
+
+        <div class="btn-row">
+          <button id="load-deck-btn" type="button" class="btn btn-primary" data-i18n="loadDeckBtn">
+            Carica Deck
+          </button>
+          <button id="clear-deck-btn" type="button" class="btn btn-secondary" data-i18n="clearDeckBtn">
+            Svuota
+          </button>
+        </div>
+
+        <div id="progress-container" class="progress-wrap" hidden>
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <p id="status-message" class="status-message" aria-live="polite"></p>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="watermarkTitle">Watermark Proxy</h2>
+        <div class="form-group">
+          <label for="watermark-mode" data-i18n="watermarkModeLabel">Posizione</label>
+          <select id="watermark-mode">
+            <option value="none" data-i18n="watermarkNone">Nessuno</option>
+            <option value="bottom" selected data-i18n="watermarkBottom">In basso a destra</option>
+            <option value="diagonal" data-i18n="watermarkDiagonal">Diagonale sull'artwork</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="watermark-text" data-i18n="watermarkTextLabel">Testo watermark</label>
+          <input
+            id="watermark-text"
+            type="text"
+            value="PROXY - NOT FOR TOURNAMENT USE"
+          />
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="backTitle">Retro Carta</h2>
+        <div class="form-group">
+          <label for="back-mode" data-i18n="backModeLabel">Tipo retro</label>
+          <select id="back-mode">
+            <option value="none" selected data-i18n="backNone">Nessuno (solo fronte)</option>
+            <option value="classic" data-i18n="backClassic">YGO Classico</option>
+            <option value="custom" data-i18n="backCustom">Immagine personalizzata</option>
+          </select>
+        </div>
+        <div id="back-upload-group" class="form-group" hidden>
+          <label for="back-file-input" data-i18n="backUploadLabel">Carica retro</label>
+          <input id="back-file-input" type="file" accept="image/*" />
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="pdfTitle">Impostazioni PDF</h2>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="pdf-format" data-i18n="pdfFormatLabel">Formato foglio</label>
+            <select id="pdf-format">
+              <option value="a4" selected>A4 (210×297 mm)</option>
+              <option value="letter">Letter (215.9×279.4 mm)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pdf-scale" data-i18n="pdfScaleLabel">Scala (%)</label>
+            <input id="pdf-scale" type="number" min="80" max="115" step="0.5" value="100" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="pdf-gap" data-i18n="pdfGapLabel">Spazio tra carte (mm)</label>
+            <input id="pdf-gap" type="number" min="0" max="10" step="0.5" value="1.5" />
+          </div>
+          <div class="form-group checkbox-group">
+            <label for="pdf-crop-marks">
+              <input id="pdf-crop-marks" type="checkbox" checked />
+              <span data-i18n="pdfCropMarksLabel">Crocini di taglio agli angoli</span>
+            </label>
+          </div>
+        </div>
+
+        <button id="export-pdf-btn" type="button" class="btn btn-accent btn-full" disabled data-i18n="exportPdfBtn">
+          Genera e Scarica PDF
+        </button>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="catalogTitle">Registro Set (GPRX)</h2>
+        <p id="catalog-stats" class="status-message status-info"></p>
+        <div class="btn-row">
+          <button id="catalog-export-btn" type="button" class="btn btn-secondary" data-i18n="catalogExportBtn">
+            Esporta JSON
+          </button>
+          <button id="catalog-import-btn" type="button" class="btn btn-secondary" data-i18n="catalogImportBtn">
+            Importa JSON
+          </button>
+          <input id="catalog-import-input" type="file" accept=".json,application/json" hidden />
+        </div>
+      </section>
+    </aside>
+
+    <main class="preview-area">
+      <div class="preview-toolbar">
+        <span id="total-cards-badge" class="badge">0 carte</span>
+      </div>
+
+      <div id="preview-empty" class="preview-empty">
+        <h2 data-i18n="previewEmptyTitle">Nessuna carta caricata</h2>
+        <p data-i18n="previewEmptyDesc">
+          Incolla una decklist, un link ydke:// o carica un file .ydk nella barra laterale per generare le proxy.
+        </p>
+      </div>
+
+      <div id="preview-grid" class="preview-grid"></div>
+    </main>
+  </div>
+</body>
+</html>
+

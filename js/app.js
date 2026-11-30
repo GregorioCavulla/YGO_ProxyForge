@@ -1,0 +1,552 @@
+/**
+ * Main Application Controller
+ * Manages global state, UI orchestration, i18n updates, live canvas previews, and PDF export.
+ */
+
+import { t, SUPPORTED_LANGS } from './i18n.js';
+import { parseDeckInput } from './parser.js';
+import { resolveDeckCards } from './api.js';
+import { mapYgoProToRenderModel } from './model.js';
+import {
+  initCatalog,
+  getCatalogStats,
+  exportCatalogJson,
+  importCatalogJson,
+} from './catalog.js';
+import { preloadCoreAssets } from './assets.js';
+import { renderCard } from './renderer.js';
+import { exportDeckToPdf } from './pdf.js';
+
+const state = {
+  lang: 'it',
+  watermark: {
+    mode: 'bottom',
+    text: 'PROXY - NOT FOR TOURNAMENT USE',
+  },
+  back: {
+    mode: 'none',
+    customImage: null,
+  },
+  pdf: {
+    format: 'a4',
+    scale: 100,
+    gap: 1.5,
+    cropMarks: true,
+  },
+  // Array of { uid, cardJson, qty, artIndex, customArtUrl, model, canvas }
+  deck: [],
+  isLoading: false,
+};
+
+let uidCounter = 1;
+
+const dom = {};
+
+function cacheDom() {
+  dom.langSelect = document.getElementById('lang-select');
+  dom.deckTextarea = document.getElementById('deck-input');
+  dom.ydkDropzone = document.getElementById('ydk-dropzone');
+  dom.ydkFileInput = document.getElementById('ydk-file-input');
+  dom.loadDeckBtn = document.getElementById('load-deck-btn');
+  dom.clearDeckBtn = document.getElementById('clear-deck-btn');
+  dom.progressContainer = document.getElementById('progress-container');
+  dom.progressBar = document.getElementById('progress-bar');
+  dom.statusMessage = document.getElementById('status-message');
+
+  dom.watermarkMode = document.getElementById('watermark-mode');
+  dom.watermarkText = document.getElementById('watermark-text');
+
+  dom.backMode = document.getElementById('back-mode');
+  dom.backUploadGroup = document.getElementById('back-upload-group');
+  dom.backFileInput = document.getElementById('back-file-input');
+
+  dom.pdfFormat = document.getElementById('pdf-format');
+  dom.pdfScale = document.getElementById('pdf-scale');
+  dom.pdfGap = document.getElementById('pdf-gap');
+  dom.pdfCropMarks = document.getElementById('pdf-crop-marks');
+  dom.exportPdfBtn = document.getElementById('export-pdf-btn');
+
+  dom.catalogStats = document.getElementById('catalog-stats');
+  dom.catalogExportBtn = document.getElementById('catalog-export-btn');
+  dom.catalogImportBtn = document.getElementById('catalog-import-btn');
+  dom.catalogImportInput = document.getElementById('catalog-import-input');
+
+  dom.previewGrid = document.getElementById('preview-grid');
+  dom.previewEmpty = document.getElementById('preview-empty');
+  dom.totalCardsBadge = document.getElementById('total-cards-badge');
+}
+
+function applyTranslations() {
+  const lang = state.lang;
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    el.textContent = t(lang, key);
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    el.setAttribute('placeholder', t(lang, key));
+  });
+
+  updateTotalBadge();
+  updateCatalogBadge();
+}
+
+function updateCatalogBadge() {
+  if (!dom.catalogStats) return;
+  const stats = getCatalogStats();
+  dom.catalogStats.textContent = t(state.lang, 'catalogStats', {
+    prefix: stats.prefix,
+    count: stats.count,
+  });
+}
+
+function setStatus(message, type = 'info') {
+  dom.statusMessage.textContent = message;
+  dom.statusMessage.className = `status-message status-${type}`;
+}
+
+function setProgress(done, total) {
+  if (total <= 0) {
+    dom.progressContainer.hidden = true;
+    return;
+  }
+  dom.progressContainer.hidden = false;
+  const pct = Math.round((done / total) * 100);
+  dom.progressBar.style.width = `${pct}%`;
+  setStatus(t(state.lang, 'loadingStatus', { done, total }), 'info');
+}
+
+function updateTotalBadge() {
+  const totalCopies = state.deck.reduce((sum, item) => sum + item.qty, 0);
+  dom.totalCardsBadge.textContent = t(state.lang, 'totalCardsBadge', { count: totalCopies });
+  dom.previewEmpty.hidden = state.deck.length > 0;
+  dom.exportPdfBtn.disabled = state.deck.length === 0 || state.isLoading;
+}
+
+/**
+ * Rebuilds CardRenderModel for an item (preserving customArtUrl if set) and re-renders its canvas.
+ */
+async function renderDeckItem(item) {
+  const model = mapYgoProToRenderModel(item.cardJson, state.lang, item.artIndex);
+  if (item.customArtUrl) {
+    model.artworkUrl = item.customArtUrl;
+    model.artworkFallbackUrl = '';
+  }
+  item.model = model;
+  if (item.canvas) {
+    await renderCard(item.canvas, model, state.watermark);
+  }
+}
+
+async function rerenderAllCards() {
+  await Promise.all(state.deck.map((item) => renderDeckItem(item)));
+  updateCatalogBadge();
+}
+
+function createCardElement(item) {
+  const cardEl = document.createElement('div');
+  cardEl.className = 'proxy-card-item';
+  cardEl.dataset.uid = String(item.uid);
+
+  const canvasWrap = document.createElement('div');
+  canvasWrap.className = 'proxy-canvas-wrap';
+
+  const canvas = document.createElement('canvas');
+  canvas.className = 'proxy-canvas';
+  item.canvas = canvas;
+  canvasWrap.appendChild(canvas);
+
+  const controls = document.createElement('div');
+  controls.className = 'proxy-card-controls';
+
+  // Quantity controls: [-] N [+]
+  const qtyGroup = document.createElement('div');
+  qtyGroup.className = 'qty-group';
+
+  const minusBtn = document.createElement('button');
+  minusBtn.type = 'button';
+  minusBtn.className = 'btn-mini';
+  minusBtn.textContent = '−';
+  minusBtn.title = t(state.lang, 'cardQtyMinusTooltip');
+  minusBtn.addEventListener('click', () => {
+    if (item.qty > 1) {
+      item.qty--;
+      qtySpan.textContent = String(item.qty);
+      updateTotalBadge();
+    }
+  });
+
+  const qtySpan = document.createElement('span');
+  qtySpan.className = 'qty-value';
+  qtySpan.textContent = String(item.qty);
+
+  const plusBtn = document.createElement('button');
+  plusBtn.type = 'button';
+  plusBtn.className = 'btn-mini';
+  plusBtn.textContent = '+';
+  plusBtn.title = t(state.lang, 'cardQtyPlusTooltip');
+  plusBtn.addEventListener('click', () => {
+    item.qty++;
+    qtySpan.textContent = String(item.qty);
+    updateTotalBadge();
+  });
+
+  qtyGroup.append(minusBtn, qtySpan, plusBtn);
+
+  // Artwork switcher: < 1/N >
+  const artCount = Array.isArray(item.cardJson.card_images) ? item.cardJson.card_images.length : 1;
+  const artGroup = document.createElement('div');
+  artGroup.className = 'art-group';
+
+  if (artCount > 1) {
+    const prevArtBtn = document.createElement('button');
+    prevArtBtn.type = 'button';
+    prevArtBtn.className = 'btn-mini';
+    prevArtBtn.textContent = '‹';
+
+    const artLabel = document.createElement('span');
+    artLabel.className = 'art-label';
+    artLabel.textContent = `${item.artIndex + 1}/${artCount}`;
+
+    const nextArtBtn = document.createElement('button');
+    nextArtBtn.type = 'button';
+    nextArtBtn.className = 'btn-mini';
+    nextArtBtn.textContent = '›';
+
+    const cycleArt = async (delta) => {
+      item.customArtUrl = null;
+      item.artIndex = (item.artIndex + delta + artCount) % artCount;
+      artLabel.textContent = `${item.artIndex + 1}/${artCount}`;
+      await renderDeckItem(item);
+    };
+
+    prevArtBtn.addEventListener('click', () => cycleArt(-1));
+    nextArtBtn.addEventListener('click', () => cycleArt(1));
+    artGroup.append(prevArtBtn, artLabel, nextArtBtn);
+  }
+
+  // Action buttons: custom art upload + remove
+  const actionsGroup = document.createElement('div');
+  actionsGroup.className = 'card-actions-group';
+
+  const uploadLabel = document.createElement('label');
+  uploadLabel.className = 'btn-mini btn-upload-art';
+  uploadLabel.title = t(state.lang, 'cardUploadArtTooltip');
+  uploadLabel.textContent = '🖼';
+
+  const uploadInput = document.createElement('input');
+  uploadInput.type = 'file';
+  uploadInput.accept = 'image/*';
+  uploadInput.hidden = true;
+  uploadInput.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (item.customArtUrl) {
+      URL.revokeObjectURL(item.customArtUrl);
+    }
+    item.customArtUrl = URL.createObjectURL(file);
+    await renderDeckItem(item);
+  });
+  uploadLabel.appendChild(uploadInput);
+
+  const removeBtn = document.createElement('button');
+  removeBtn.type = 'button';
+  removeBtn.className = 'btn-mini btn-remove';
+  removeBtn.textContent = '×';
+  removeBtn.title = t(state.lang, 'cardRemoveTooltip');
+  removeBtn.addEventListener('click', () => {
+    if (item.customArtUrl) {
+      URL.revokeObjectURL(item.customArtUrl);
+    }
+    state.deck = state.deck.filter((d) => d.uid !== item.uid);
+    cardEl.remove();
+    updateTotalBadge();
+  });
+
+  actionsGroup.append(uploadLabel, removeBtn);
+  controls.append(qtyGroup, artGroup, actionsGroup);
+  cardEl.append(canvasWrap, controls);
+
+  return cardEl;
+}
+
+function renderPreviewGrid() {
+  dom.previewGrid.innerHTML = '';
+  for (const item of state.deck) {
+    const cardEl = createCardElement(item);
+    dom.previewGrid.appendChild(cardEl);
+  }
+  updateTotalBadge();
+  updateCatalogBadge();
+}
+
+async function handleLoadDeck() {
+  const raw = dom.deckTextarea.value.trim();
+  if (!raw) {
+    setStatus(t(state.lang, 'errorEmptyInput'), 'error');
+    return;
+  }
+
+  const entries = parseDeckInput(raw);
+  if (entries.length === 0) {
+    setStatus(t(state.lang, 'errorEmptyInput'), 'error');
+    return;
+  }
+
+  state.isLoading = true;
+  dom.loadDeckBtn.disabled = true;
+  dom.exportPdfBtn.disabled = true;
+
+  try {
+    const { resolved, notFound } = await resolveDeckCards(entries, state.lang, setProgress);
+
+    // Revoke old custom URLs
+    for (const old of state.deck) {
+      if (old.customArtUrl) URL.revokeObjectURL(old.customArtUrl);
+    }
+
+    state.deck = resolved.map(({ entry, cardJson }) => ({
+      uid: uidCounter++,
+      cardJson,
+      qty: entry.qty,
+      artIndex: entry.artIndex,
+      customArtUrl: null,
+      model: null,
+      canvas: null,
+    }));
+
+    renderPreviewGrid();
+    await rerenderAllCards();
+
+    const totalCopies = state.deck.reduce((sum, item) => sum + item.qty, 0);
+    if (notFound.length > 0) {
+      setStatus(
+        `${t(state.lang, 'loadedSummary', {
+          unique: state.deck.length,
+          copies: totalCopies,
+        })} ${t(state.lang, 'errorNotFound', { cards: notFound.join(', ') })}`,
+        'warn'
+      );
+    } else {
+      setStatus(
+        t(state.lang, 'loadedSummary', {
+          unique: state.deck.length,
+          copies: totalCopies,
+        }),
+        'success'
+      );
+    }
+  } catch (err) {
+    console.error(err);
+    setStatus(t(state.lang, 'errorGeneric', { msg: err.message }), 'error');
+  } finally {
+    state.isLoading = false;
+    dom.loadDeckBtn.disabled = false;
+    dom.progressContainer.hidden = true;
+    updateTotalBadge();
+  }
+}
+
+async function handleLanguageChange(newLang) {
+  if (!SUPPORTED_LANGS.includes(newLang)) return;
+  state.lang = newLang;
+  applyTranslations();
+
+  if (state.deck.length === 0) return;
+
+  // Re-fetch deck cards in the new language by their IDs
+  state.isLoading = true;
+  dom.exportPdfBtn.disabled = true;
+  try {
+    const idEntries = state.deck.map((item) => ({
+      query: String(item.cardJson.id),
+      isId: true,
+      qty: item.qty,
+      artIndex: item.artIndex,
+    }));
+    const { resolved } = await resolveDeckCards(idEntries, state.lang, setProgress);
+    const byId = new Map(resolved.map((r) => [String(r.cardJson.id), r.cardJson]));
+
+    for (const item of state.deck) {
+      const updated = byId.get(String(item.cardJson.id));
+      if (updated) item.cardJson = updated;
+    }
+    await rerenderAllCards();
+    const totalCopies = state.deck.reduce((sum, item) => sum + item.qty, 0);
+    setStatus(
+      t(state.lang, 'loadedSummary', { unique: state.deck.length, copies: totalCopies }),
+      'success'
+    );
+  } catch (err) {
+    console.error(err);
+    setStatus(t(state.lang, 'errorGeneric', { msg: err.message }), 'error');
+  } finally {
+    state.isLoading = false;
+    dom.progressContainer.hidden = true;
+    updateTotalBadge();
+  }
+}
+
+function handleYdkFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    dom.deckTextarea.value = String(reader.result || '');
+    handleLoadDeck();
+  };
+  reader.readAsText(file);
+}
+
+function bindEvents() {
+  dom.langSelect.addEventListener('change', (e) => handleLanguageChange(e.target.value));
+  dom.loadDeckBtn.addEventListener('click', handleLoadDeck);
+
+  dom.clearDeckBtn.addEventListener('click', () => {
+    for (const item of state.deck) {
+      if (item.customArtUrl) URL.revokeObjectURL(item.customArtUrl);
+    }
+    state.deck = [];
+    dom.deckTextarea.value = '';
+    renderPreviewGrid();
+    setStatus('', 'info');
+  });
+
+  // .ydk dropzone & file picker
+  dom.ydkDropzone.addEventListener('click', () => dom.ydkFileInput.click());
+  dom.ydkFileInput.addEventListener('change', (e) => {
+    handleYdkFile(e.target.files?.[0]);
+    e.target.value = '';
+  });
+  dom.ydkDropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dom.ydkDropzone.classList.add('dragover');
+  });
+  dom.ydkDropzone.addEventListener('dragleave', () => {
+    dom.ydkDropzone.classList.remove('dragover');
+  });
+  dom.ydkDropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dom.ydkDropzone.classList.remove('dragover');
+    handleYdkFile(e.dataTransfer?.files?.[0]);
+  });
+
+  // Watermark controls
+  dom.watermarkMode.addEventListener('change', async (e) => {
+    state.watermark.mode = e.target.value;
+    await rerenderAllCards();
+  });
+  let watermarkDebounce = null;
+  dom.watermarkText.addEventListener('input', (e) => {
+    state.watermark.text = e.target.value;
+    clearTimeout(watermarkDebounce);
+    watermarkDebounce = setTimeout(() => rerenderAllCards(), 200);
+  });
+
+  // Card back controls
+  dom.backMode.addEventListener('change', (e) => {
+    state.back.mode = e.target.value;
+    dom.backUploadGroup.hidden = state.back.mode !== 'custom';
+  });
+  dom.backFileInput.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      state.back.customImage = img;
+    };
+    img.src = url;
+  });
+
+  // PDF settings
+  dom.pdfFormat.addEventListener('change', (e) => {
+    state.pdf.format = e.target.value;
+  });
+  dom.pdfScale.addEventListener('input', (e) => {
+    state.pdf.scale = Number(e.target.value) || 100;
+  });
+  dom.pdfGap.addEventListener('input', (e) => {
+    state.pdf.gap = Number(e.target.value) || 0;
+  });
+  dom.pdfCropMarks.addEventListener('change', (e) => {
+    state.pdf.cropMarks = e.target.checked;
+  });
+
+  dom.exportPdfBtn.addEventListener('click', async () => {
+    if (state.deck.length === 0) {
+      setStatus(t(state.lang, 'exportPdfEmpty'), 'warn');
+      return;
+    }
+    dom.exportPdfBtn.disabled = true;
+    try {
+      await exportDeckToPdf(
+        state.deck,
+        {
+          format: state.pdf.format,
+          scale: state.pdf.scale,
+          gap: state.pdf.gap,
+          cropMarks: state.pdf.cropMarks,
+          backMode: state.back.mode,
+          customBackImage: state.back.customImage,
+          watermark: state.watermark,
+        },
+        (page, total) => {
+          setStatus(t(state.lang, 'exportingPdf', { page, total }), 'info');
+        }
+      );
+      setStatus(t(state.lang, 'exportPdfDone'), 'success');
+    } catch (err) {
+      console.error(err);
+      setStatus(t(state.lang, 'errorGeneric', { msg: err.message }), 'error');
+    } finally {
+      dom.exportPdfBtn.disabled = false;
+    }
+  });
+
+  // Set Catalog Export / Import (prefix GPRX remains fixed in js/catalog.js)
+  dom.catalogExportBtn.addEventListener('click', () => {
+    const json = exportCatalogJson();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'catalog.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  dom.catalogImportBtn.addEventListener('click', () => dom.catalogImportInput.click());
+  dom.catalogImportInput.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const stats = importCatalogJson(String(reader.result || ''));
+        updateCatalogBadge();
+        setStatus(t(state.lang, 'catalogImportedMsg', { count: stats.count }), 'success');
+        if (state.deck.length > 0) {
+          await rerenderAllCards();
+        }
+      } catch {
+        setStatus(t(state.lang, 'catalogImportError'), 'error');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+}
+
+async function init() {
+  cacheDom();
+  applyTranslations();
+  bindEvents();
+  await Promise.all([preloadCoreAssets(), initCatalog()]);
+  updateCatalogBadge();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
