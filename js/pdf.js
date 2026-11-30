@@ -6,7 +6,7 @@
  * - Duplex card backs (horizontally mirrored columns: col 0 <-> col 2)
  */
 
-import { getClassicBackImage } from './assets.js';
+import { getBackImage } from './assets.js';
 import { CARD_WIDTH, CARD_HEIGHT, renderCard } from './renderer.js';
 
 const PAPER_SIZES_MM = {
@@ -115,10 +115,10 @@ export async function exportDeckToPdf(deckItems, options, onProgress) {
 
   // Prepare back Data URL if needed
   let backDataUrl = null;
-  if (backMode === 'classic') {
-    const classicImg = await getClassicBackImage();
-    if (classicImg) {
-      backDataUrl = imageToJpegDataUrl(classicImg);
+  if (backMode === 'proxyforge' || backMode === 'classic') {
+    const backImg = await getBackImage(backMode);
+    if (backImg) {
+      backDataUrl = imageToJpegDataUrl(backImg);
     }
   } else if (backMode === 'custom' && customBackImage) {
     backDataUrl = imageToJpegDataUrl(customBackImage);

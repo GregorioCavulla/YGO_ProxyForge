@@ -41,7 +41,10 @@ const ICON_FILES = {
   counter: 'icons/Counter.webp',
 };
 
-const BACK_FILE = 'backs/Back_card_yugioh_hd_by_carlos123321_dbwk3sn-pre.webp';
+const BACK_FILES = {
+  proxyforge: 'backs/Back_card_yugioh_hd_ProxyForge.webp',
+  classic: 'backs/Back_card_yugioh_hd.webp',
+};
 
 const FONT_FILES = {
   YGOTitle: 'fonts/card-title.ttf',
@@ -243,8 +246,13 @@ export async function getIconImage(iconKey) {
   return loadImageSafe(`${ASSET_BASE_URL}/${rel}`);
 }
 
+export async function getBackImage(mode = 'proxyforge') {
+  const rel = BACK_FILES[mode] || BACK_FILES.proxyforge;
+  return loadImageSafe(`${ASSET_BASE_URL}/${rel}`);
+}
+
 export async function getClassicBackImage() {
-  return loadImageSafe(`${ASSET_BASE_URL}/${BACK_FILE}`);
+  return getBackImage('classic');
 }
 
 export async function getEffectLogoImage() {
@@ -296,7 +304,7 @@ export async function preloadCoreAssets() {
   const urls = [
     ...Object.values(ATTRIBUTE_FILES),
     ...Object.values(ICON_FILES),
-    BACK_FILE,
+    ...Object.values(BACK_FILES),
   ].map((rel) => `${ASSET_BASE_URL}/${rel}`);
 
   await Promise.all([
