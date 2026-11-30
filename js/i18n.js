@@ -58,6 +58,8 @@ export const UI_STRINGS = {
     catalogImportBtn: 'Importa JSON',
     catalogImportedMsg: 'Registro aggiornato: {count} carte totali.',
     catalogImportError: 'File JSON registro non valido.',
+    githubRepoBtn: 'GitHub',
+    reportBugBtn: 'Segnala un Bug / Issue',
   },
   en: {
     appTitle: 'YGO Edison Proxy Forge',
@@ -111,6 +113,8 @@ export const UI_STRINGS = {
     catalogImportBtn: 'Import JSON',
     catalogImportedMsg: 'Registry updated: {count} total cards.',
     catalogImportError: 'Invalid catalog JSON file.',
+    githubRepoBtn: 'GitHub',
+    reportBugBtn: 'Report a Bug / Issue',
   },
   fr: {
     appTitle: 'YGO Edison Proxy Forge',
@@ -164,6 +168,8 @@ export const UI_STRINGS = {
     catalogImportBtn: 'Importer JSON',
     catalogImportedMsg: 'Registre mis à jour : {count} cartes au total.',
     catalogImportError: 'Fichier JSON de registre invalide.',
+    githubRepoBtn: 'GitHub',
+    reportBugBtn: 'Signaler un Bug / Issue',
   },
   de: {
     appTitle: 'YGO Edison Proxy Forge',
@@ -217,6 +223,8 @@ export const UI_STRINGS = {
     catalogImportBtn: 'JSON importieren',
     catalogImportedMsg: 'Register aktualisiert: {count} Karten insgesamt.',
     catalogImportError: 'Ungültige Register-JSON-Datei.',
+    githubRepoBtn: 'GitHub',
+    reportBugBtn: 'Bug / Issue melden',
   },
   pt: {
     appTitle: 'YGO Edison Proxy Forge',
@@ -270,6 +278,8 @@ export const UI_STRINGS = {
     catalogImportBtn: 'Importar JSON',
     catalogImportedMsg: 'Registro atualizado: {count} cartas no total.',
     catalogImportError: 'Arquivo JSON de registro inválido.',
+    githubRepoBtn: 'GitHub',
+    reportBugBtn: 'Reportar Bug / Issue',
   },
 };
 

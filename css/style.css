@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'YGOTitle';
-  src: url('../assets/fonts/Yu-Gi-Oh!%20Matrix%20Regular%20Small%20Caps%201.ttf') format('truetype');
+  src: url('../assets/fonts/card-title.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -8,7 +8,7 @@
 
 @font-face {
   font-family: 'YGOSmallCapsBold';
-  src: url('../assets/fonts/Yu-Gi-Oh!%20ITC%20Stone%20Serif%20Small%20Caps%20Bold.ttf') format('truetype');
+  src: url('../assets/fonts/card-type-bold.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -16,7 +16,7 @@
 
 @font-face {
   font-family: 'YGOEffect';
-  src: url('../assets/fonts/Yu-Gi-Oh!%20Matrix%20Book.ttf') format('truetype');
+  src: url('../assets/fonts/card-effect.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -24,7 +24,7 @@
 
 @font-face {
   font-family: 'YGOLoreItalic';
-  src: url('../assets/fonts/Yu-Gi-Oh!%20ITC%20Stone%20Serif%20LT%20Italic.ttf') format('truetype');
+  src: url('../assets/fonts/card-lore-italic.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -32,7 +32,7 @@
 
 @font-face {
   font-family: 'YGOEdition';
-  src: url('../assets/fonts/Stone%20Serif%20Semibold.ttf') format('truetype');
+  src: url('../assets/fonts/card-edition.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -306,8 +306,39 @@ select:focus {
 
 .preview-toolbar {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.toolbar-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar-link {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.toolbar-link:hover {
+  color: var(--text-main);
+  border-color: var(--primary);
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.toolbar-link-bug:hover {
+  border-color: var(--accent);
+  background: rgba(245, 158, 11, 0.1);
 }
 
 .badge {

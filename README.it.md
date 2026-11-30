@@ -1,0 +1,93 @@
+<div align="center">
+
+[![English](https://img.shields.io/badge/🇬🇧_English-EN-1e293b?style=flat-square)](./README.md)
+[![Italiano](https://img.shields.io/badge/🇮🇹_Italiano-attivo-22c55e?style=flat-square)](./README.it.md)
+[![Français](https://img.shields.io/badge/🇫🇷_Français-FR-1e293b?style=flat-square)](./README.fr.md)
+[![Deutsch](https://img.shields.io/badge/🇩🇪_Deutsch-DE-1e293b?style=flat-square)](./README.de.md)
+[![Português](https://img.shields.io/badge/🇵🇹_Português-PT-1e293b?style=flat-square)](./README.pt.md)
+
+# 🃏 YGO Edison Proxy Forge
+
+**Proxy pronte per la stampa per il formato Edison (2010 / Pre-Xyz) — 100% statico, nativamente multilingua, zero build step.**
+
+[![App Live](https://img.shields.io/badge/🚀_Apri_l'App_Live-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
+[![Stelle GitHub](https://img.shields.io/github/stars/GregorioCavulla/YGO_ProxyForge?style=for-the-badge&color=f59e0b)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
+![Static](https://img.shields.io/badge/100%25-Static_HTML5_%2B_ES_Modules-3b82f6?style=for-the-badge)
+![Multilingua](https://img.shields.io/badge/Multilingua-IT_%7C_EN_%7C_FR_%7C_DE_%7C_PT-22c55e?style=for-the-badge)
+![Licenza: MIT](https://img.shields.io/badge/Licenza_Codice-MIT-8b5cf6?style=for-the-badge)
+
+</div>
+
+---
+
+**Ciao a tutti i duellanti!** 👋 *(Creato con ❤️ dall'Italia!)*
+
+Vuoi testare al tavolo mazzi Edison (*Alanera*, *Vayu Turbo*, *Frog Monarch*, *Quickdraw*) senza spendere una fortuna o impazzire con screenshot sfocati? **YGO Edison Proxy Forge** genera proxy da playtest a **350 DPI (`59 × 86 mm`)** direttamente nel browser — **senza backend, senza build step e con supporto multilingua completo**.
+
+👉 **[Apri subito la Web App su GitHub Pages](https://gregoriocavulla.github.io/YGO_ProxyForge/)**
+
+---
+
+## 🌍 Progettato Multilingua fin dalle basi
+
+A differenza della maggior parte dei generatori bloccati sul solo inglese, **YGO Edison Proxy Forge** gestisce **5 lingue (`IT` default, `EN`, `FR`, `DE`, `PT`)** in ogni singolo dettaglio della carta:
+
+- **🌐 Cambio lingua istantaneo:** passa in un clic tutta l'interfaccia e le carte caricate tra **Italiano, Inglese, Francese, Tedesco e Portoghese** senza ricaricare la pagina.
+- **🧠 Ricerca intelligente cross-lingua:** incolla una lista mista (es. `3 Drago Bianco Occhi Blu`, `2 Stardust Dragon`, `1 46986414`, `1 Force de Miroir`) e il client **YGOPRODeck v7** risolve automaticamente ogni carta restituendola **nella lingua che hai selezionato**.
+- **🏷️ Localizzazione completa:** traduce automaticamente Tipi e Sottotipi (`[Bestia Alata / Effetto]`, `[Spellcaster / Synchro]`), intestazioni Magia/Trappola (`[Carta Magia]`, `[Carte Piège]`, `[Zauberkarte]`) e sovrappone il nome dell'Attributo nella lingua corretta (`OSCURITÀ`, `DARK`, `TÉNÈBRES`, `FINSTERNIS`, `TREVAS`).
+- **🔤 Accenti e Maiuscoletto fedeli:** supporto completo ai caratteri accentati (`à è é ì ò ù â ê î ô û ä ö ü ç ã õ...`) e regole di maiuscoletto specifiche per articoli e preposizioni in tutte e 5 le lingue.
+
+---
+
+## ✨ Funzionalità principali
+
+- **🎯 Focus Formato Edison (Pre-Xyz):** supporta tutti e 7 i frame classici (*Normale, Effetto, Rituale, Fusione, Synchro, Magia, Trappola*).
+- **📥 Import multiformato:** liste testuali (con quantità e selettore artwork `[1]`, `[2]`), file **`.ydk`** (drag & drop o file picker) e link **`ydke://`**.
+- **🎨 Motore Canvas a 5 Layer (`813 × 1185 px`):** testo effetto giustificato con auto-scaling progressivo, controlli per singola carta (`−`/`+`, cambio artwork `‹ 1/N ›`, upload artwork locale) e watermark personalizzabile.
+- **🔖 Codice Set distintivo (`GPRX-IT001`, `GPRX-EN001`, ...):** numerazione incrementale per carta unica salvata in `localStorage` / `catalog.json` con sync opzionale su Google Sheets.
+- **🖨️ Export PDF pronto per la stampa (`jsPDF`):** griglia **3×3** su **A4** o **Letter** (`59 × 86 mm`), crocini di taglio, fronti PNG lossless e retro duplex **specchiato orizzontalmente**.
+
+---
+
+## 🐛 Segnalazione Bug & Formati Futuri
+
+Hai trovato un bug di impaginazione, una traduzione mancante o un problema con una carta? **Apri una Issue su GitHub** (trovi anche il pulsante rapido **"Segnala un Bug / Issue"** direttamente in cima alla homepage dell'app!).
+
+👉 **[Segnala un Bug o Richiedi una Funzione su GitHub](https://github.com/GregorioCavulla/YGO_ProxyForge/issues)**
+
+### 🔮 Roadmap & Supporto Volontario
+Al momento il generatore è limitato volutamente al **formato Edison (Pre-Xyz)** perché **è il formato a cui gioco personalmente**!  
+Tuttavia, se ci sarà interesse dalla community (e un supporto volontario allo sviluppo), potrei valutare di ampliare in futuro il renderer open-source anche ai **formati e meccaniche più recenti (Xyz, Pendulum, Link)**.
+
+> *Nota: eventuali donazioni volontarie future servono esclusivamente a sostenere il tempo di sviluppo e manutenzione del software open-source, mai alla vendita di carte, proxy o asset protetti da copyright.*
+
+<div align="center">
+
+[![Lascia una Stella su GitHub](https://img.shields.io/badge/⭐_Lascia_una_Stella-GitHub-181717?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
+[![Apri l'App Live](https://img.shields.io/badge/🚀_Apri_l'App_Live-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
+[![Segnala un Bug](https://img.shields.io/badge/🐛_Segnala_un_Bug-Issues-ef4444?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/issues)
+
+</div>
+
+---
+
+## 🛠️ Avvio in locale
+
+Non servono Node, npm o bundler. Essendo basato su **ES Modules nativi**, avvia un qualsiasi server HTTP statico (non aprire `index.html` tramite `file://`):
+
+```bash
+python3 -m http.server 8080
+# oppure: npx serve .
+```
+
+Poi apri `http://localhost:8080`.
+
+---
+
+## ⚖️ Note Legali e Fair Use
+
+- **Progetto Fan-Made non ufficiale:** **YGO Edison Proxy Forge** è uno strumento open-source indipendente e gratuito creato unicamente per **playtesting amichevole, cube e prototipazione mazzi**. Non è affiliato, approvato o sponsorizzato da Konami Digital Entertainment, Konami Group Corporation, Studio Dice, Shueisha o Kazuki Takahashi.
+- **Marchi e Dati Carte:** *Yu-Gi-Oh!* e tutti i relativi nomi, meccaniche e artwork appartengono ai rispettivi titolari dei diritti. I dati e le immagini delle carte vengono caricati dinamicamente dall'API pubblica [YGOPRODeck](https://ygoprodeck.com/api-guide/) e non vengono ridistribuiti come dataset dal sito.
+- **Uso non commerciale e divieto nei tornei:** le stampe generate riportano il watermark `PROXY - NOT FOR TOURNAMENT USE` e il codice set custom `GPRX`. Non vendere, scambiare o utilizzare mai proxy in tornei ufficiali sanzionati.
+- **Licenza Codice:** il codice sorgente originale è rilasciato sotto [Licenza MIT](./LICENSE). Asset, template e font di terze parti restano soggetti ai diritti dei rispettivi proprietari; per qualsiasi segnalazione, apri una issue su GitHub e verrà gestita tempestivamente.
+

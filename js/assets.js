@@ -44,11 +44,11 @@ const ICON_FILES = {
 const BACK_FILE = 'backs/Back_card_yugioh_hd_by_carlos123321_dbwk3sn-pre.webp';
 
 const FONT_FILES = {
-  YGOTitle: 'fonts/Yu-Gi-Oh!%20Matrix%20Regular%20Small%20Caps%201.ttf',
-  YGOSmallCapsBold: 'fonts/Yu-Gi-Oh!%20ITC%20Stone%20Serif%20Small%20Caps%20Bold.ttf',
-  YGOEffect: 'fonts/Yu-Gi-Oh!%20Matrix%20Book.ttf',
-  YGOLoreItalic: 'fonts/Yu-Gi-Oh!%20ITC%20Stone%20Serif%20LT%20Italic.ttf',
-  YGOEdition: 'fonts/Stone%20Serif%20Semibold.ttf',
+  YGOTitle: 'fonts/card-title.ttf',
+  YGOSmallCapsBold: 'fonts/card-type-bold.ttf',
+  YGOEffect: 'fonts/card-effect.ttf',
+  YGOLoreItalic: 'fonts/card-lore-italic.ttf',
+  YGOEdition: 'fonts/card-edition.ttf',
 };
 
 const imageCache = new Map();

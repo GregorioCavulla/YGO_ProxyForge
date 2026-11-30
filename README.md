@@ -1,13 +1,20 @@
 <div align="center">
 
+[![English](https://img.shields.io/badge/🇬🇧_English-active-22c55e?style=flat-square)](./README.md)
+[![Italiano](https://img.shields.io/badge/🇮🇹_Italiano-IT-1e293b?style=flat-square)](./README.it.md)
+[![Français](https://img.shields.io/badge/🇫🇷_Français-FR-1e293b?style=flat-square)](./README.fr.md)
+[![Deutsch](https://img.shields.io/badge/🇩🇪_Deutsch-DE-1e293b?style=flat-square)](./README.de.md)
+[![Português](https://img.shields.io/badge/🇵🇹_Português-PT-1e293b?style=flat-square)](./README.pt.md)
+
 # 🃏 YGO Edison Proxy Forge
 
-**Print-ready, authentic Yu-Gi-Oh! Edison Format (Pre-Xyz) proxies — 100% static, deeply multilingual, zero build step.**
+**Print-ready Yu-Gi-Oh! Edison Format (2010 / Pre-Xyz) playtest proxies — 100% static, deeply multilingual, zero build step.**
 
-![Static](https://img.shields.io/badge/100%25-Static_HTML5_%2B_ES_Modules-blue?style=for-the-badge)
-![Format](https://img.shields.io/badge/Format-Edison_(2010)-f59e0b?style=for-the-badge)
+[![Live App](https://img.shields.io/badge/🚀_Open_Live_App-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
+[![GitHub Stars](https://img.shields.io/github/stars/GregorioCavulla/YGO_ProxyForge?style=for-the-badge&color=f59e0b)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
+![Static](https://img.shields.io/badge/100%25-Static_HTML5_%2B_ES_Modules-3b82f6?style=for-the-badge)
 ![Multilingual](https://img.shields.io/badge/Multilingual-IT_%7C_EN_%7C_FR_%7C_DE_%7C_PT-22c55e?style=for-the-badge)
-![Zero Backend](https://img.shields.io/badge/Backend-Zero_(GitHub_Pages_Ready)-8b5cf6?style=for-the-badge)
+![License: MIT](https://img.shields.io/badge/Code_License-MIT-8b5cf6?style=for-the-badge)
 
 </div>
 
@@ -15,103 +22,80 @@
 
 **Ciao, fellow duelists!** 👋 *(Built with ❤️ from Italy!)*
 
-Tired of squinting at blurry Word screenshots or spending a fortune on a playset of Ultimate *Caius* just to test a new Edison brew with friends? **YGO Edison Proxy Forge** turns any decklist into crisp **350 DPI (`59 × 86 mm`)** printable proxies straight inside your browser — using real card frames, official Yu-Gi-Oh! typography, and full multilingual localization.
+Want to brew and playtest Edison Format decks (*Blackwing*, *Vayu Turbo*, *Frog Monarch*, *Quickdraw*) at the kitchen table without spending a small fortune or wrestling with blurry screenshots? **YGO Edison Proxy Forge** turns any decklist into crisp **350 DPI (`59 × 86 mm`)** playtest proxies directly in your browser — with **no backend, no build step, and full multilingual support**.
+
+👉 **[Launch the Web App directly on GitHub Pages](https://gregoriocavulla.github.io/YGO_ProxyForge/)**
 
 ---
 
 ## 🌍 Built Multilingual From the Ground Up
 
-Unlike most proxy tools locked to English only, **YGO Edison Proxy Forge** treats **5 TCG languages (`IT` default, `EN`, `FR`, `DE`, `PT`)** as first-class citizens across every layer of the card:
+Unlike most proxy generators locked to English only, **YGO Edison Proxy Forge** treats **5 languages (`IT` default, `EN`, `FR`, `DE`, `PT`)** as first-class citizens across every part of the card:
 
-- **🌐 Full UI & Card Translation:** Instantly switch the entire interface and all loaded cards between **Italian, English, French, German, and Portuguese** — zero page reload required.
-- **🧠 Smart Cross-Language Resolution:** Paste a messy mixed-language list (e.g. `3 Drago Bianco Occhi Blu`, `2 Stardust Dragon`, `1 46986414`, `1 Force de Miroir`) and the **YGOPRODeck v7** resolver automatically looks up each card and outputs **every single card in your chosen language**.
-- **🏷️ Localized Card Anatomy:** Automatically translates Monster Types & Subtypes (`[Bestia Alata / Effetto]`, `[Spellcaster / Synchro]`), Spell/Trap headers (`[Carta Magia]`, `[Carte Piège]`, `[Zauberkarte]`), and even overlays localized Attribute labels (`OSCURITÀ`, `DARK`, `TÉNÈBRES`, `FINSTERNIS`, `TREVAS`) onto the attribute orb.
-- **🔤 Authentic Typography & Accents:** Uses official Yu-Gi-Oh! fonts (*Matrix Regular Small Caps 1*, *Matrix Book*, *ITC Stone Serif Small Caps Bold*, *ITC Stone Serif LT Italic*, *Stone Serif Semibold*) with native accented glyph support (`à è é ì ò ù â ê î ô û ä ö ü ç ã õ...`) and authentic Small Caps handling for articles/prepositions across all 5 languages.
+- **🌐 Instant Language Switching:** Toggle the entire UI and every loaded card between **Italian, English, French, German, and Portuguese** without reloading the page.
+- **🧠 Smart Cross-Language Lookup:** Paste a mixed-language list (e.g. `3 Drago Bianco Occhi Blu`, `2 Stardust Dragon`, `1 46986414`, `1 Force de Miroir`) and the **YGOPRODeck v7** client resolves each entry and outputs **every card in your selected target language**.
+- **🏷️ Full Card Anatomy Localization:** Automatically translates Monster Types & Subtypes (`[Bestia Alata / Effetto]`, `[Spellcaster / Synchro]`), Spell/Trap headers (`[Carta Magia]`, `[Carte Piège]`, `[Zauberkarte]`), and overlays localized Attribute labels (`OSCURITÀ`, `DARK`, `TÉNÈBRES`, `FINSTERNIS`, `TREVAS`) onto the attribute sphere.
+- **🔤 Accented Glyphs & Small Caps:** Full native accent support (`à è é ì ò ù â ê î ô û ä ö ü ç ã õ...`) and language-aware Small Caps rules for articles and prepositions across all 5 languages.
 
 ---
 
 ## ✨ Core Features
 
-- **🎯 Dedicated Edison Perimeter (Pre-Xyz):** Laser-focused visual fidelity across all 7 classic frames (*Normal, Effect, Ritual, Fusion, Synchro, Spell, Trap*).
+- **🎯 Edison Format Focus (Pre-Xyz):** Supports all 7 classic card layouts (*Normal, Effect, Ritual, Fusion, Synchro, Spell, Trap*).
 - **📥 Multi-Format Deck Import:**
-  - Free-form text lists (supports quantities and alternate art selector `[1]`, `[2]`, ...).
+  - Free-form text lists (supports quantities and alternate artwork index `[1]`, `[2]`, ...).
   - **`.ydk`** files (drag & drop or file picker).
   - **`ydke://`** links (Base64 little-endian `Main / Extra / Side` decoding).
 - **🎨 5-Layer HTML5 Canvas Engine (`813 × 1185 px`):**
-  - Justified effect text with progressive auto-scaling so long effects never overflow.
+  - Justified effect box layout with progressive auto-scaling so long texts never clip.
   - Per-card live controls: quantity `−`/`+`, alternate artwork switcher (`‹ 1/N ›`), and local custom artwork upload.
-  - Customizable proxy watermark (bottom-right or diagonal across the artwork).
-- **🔖 Persistent Set Codes (`GPRX-IT001`, `GPRX-EN001`, ...):**
-  - Automatically assigns an incremental unique ID per card, adapts the 2-letter language tag to the active language, persists in `localStorage` / `catalog.json`, and supports optional Google Sheets sync.
+  - Built-in proxy watermark (bottom-right or diagonal across the artwork).
+- **🔖 Custom Set Identifier (`GPRX-IT001`, `GPRX-EN001`, ...):**
+  - Assigns an incremental set code per unique card, adapts the 2-letter language tag dynamically, persists locally (`localStorage` / `catalog.json`), and supports optional Google Sheets sync.
 - **🖨️ Print-Ready PDF Export (`jsPDF`):**
-  - Centered **3×3 grid** on **A4** or **Letter**, exact `59 × 86 mm` proportions, configurable scale & gap, corner crop marks, and lossless PNG card fronts.
-  - **Duplex Card Backs:** classic YGO back or custom upload with horizontally mirrored columns (`col 0 ↔ col 2`) for clean double-sided printing.
+  - Centered **3×3 grid** on **A4** or **Letter**, exact `59 × 86 mm` card proportions, configurable scale & gap, corner crop marks, and lossless PNG fronts.
+  - **Mirrored Duplex Backs:** classic-style or custom back with horizontally mirrored columns (`col 0 ↔ col 2`) for clean double-sided printing.
 
 ---
 
-## 🛠️ Run Locally
+## 🐛 Bugs, Feedback & Future Formats
 
-No Node, npm, or build step required. Since the app uses native **ES Modules**, serve it through any static HTTP server (do not open `index.html` over `file://`):
+Found a layout glitch, missing translation, or weird card interaction? **Please open an issue on GitHub** (you can also use the quick **"Report a Bug / Issue"** button right at the top of the web app!).
 
-```bash
-# Python
-python3 -m http.server 8080
+👉 **[Report a Bug or Suggest a Feature](https://github.com/GregorioCavulla/YGO_ProxyForge/issues)**
 
-# Or Node.js
-npx serve .
+### 🔮 Roadmap & Voluntary Support
+Right now, the generator is intentionally limited to **Edison Format (Pre-Xyz)** — simply because **that's the format I play**!  
+However, if there is strong community interest (and voluntary developer support), I may consider expanding the open-source renderer in the future to cover **newer formats & mechanics (Xyz, Pendulum, Link)**.
 
-# Or VS Code "Live Server" extension
-```
-
-Then open `http://localhost:8080` in your browser.
-
----
-
-## 🚀 Deploy on GitHub Pages
-
-1. Push this repository to GitHub (including `.nojekyll`, `catalog.json`, and the `assets/` folder).
-2. Open **Settings → Pages** in your GitHub repository.
-3. Under **Build and deployment**, choose **Deploy from a branch** → branch `main` → folder `/ (root)`.
-4. Save — your static proxy forge will be live in seconds!
-
----
-
-## 🗂️ Project Structure
-
-```text
-├── index.html          # Two-column UI (controls sidebar + live preview grid)
-├── catalog.json        # Seed set registry (fixed prefix GPRX)
-├── css/style.css       # Dark theme & official @font-face declarations
-├── js/
-│   ├── app.js          # Global state & UI orchestration
-│   ├── i18n.js         # UI strings, Races, Subtypes & Attributes (IT/EN/FR/DE/PT)
-│   ├── parser.js       # Multi-format parser (text, .ydk, ydke://)
-│   ├── api.js          # YGOPRODeck v7 client, batching, cache & CORS image proxy
-│   ├── model.js        # Decoupled CardRenderModel mapper
-│   ├── catalog.js      # Incremental GPRX set registry & optional Google Sheets sync
-│   ├── assets.js       # Asset/font preloader & automatic artwork window cutout
-│   ├── renderer.js     # 5-layer 813×1185 Canvas compositing engine
-│   └── pdf.js          # A4/Letter 3×3 PDF exporter with mirrored duplex backs
-└── assets/             # Card frames, attributes, icons, card back & .ttf fonts
-```
-
----
-
-## ⭐ Support the Project
-
-If **YGO Edison Proxy Forge** saved you hours of formatting or helped you sleeve up your next Edison deck, feel free to drop a star on GitHub or buy me an espresso!
+> *Note: Any future voluntary tips/donations strictly support open-source coding time and tool maintenance — never the sale of cards, proxies, or copyrighted assets.*
 
 <div align="center">
 
-[![Star on GitHub](https://img.shields.io/badge/⭐_Star_on_GitHub-181717?style=for-the-badge&logo=github)](https://github.com/TUO_USERNAME/TUO_REPO/stargazers)
-[![Report a Bug](https://img.shields.io/badge/🐛_Report_a_Bug-Issues-ef4444?style=for-the-badge&logo=github)](https://github.com/TUO_USERNAME/TUO_REPO/issues)
-[![Buy Me a Coffee](https://img.shields.io/badge/☕_Buy_Me_a_Coffee-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/TUO_USERNAME)
-[![Donate via PayPal](https://img.shields.io/badge/💙_Donate_via-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/TUO_USERNAME)
+[![Star on GitHub](https://img.shields.io/badge/⭐_Star_on_GitHub-181717?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
+[![Open Live App](https://img.shields.io/badge/🚀_Open_Live_App-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
+[![Report a Bug](https://img.shields.io/badge/🐛_Report_a_Bug-Issues-ef4444?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/issues)
 
 </div>
 
 ---
 
-<p align="center">
-  <sub>Disclaimer: Fan-made tool for casual playtesting and Edison Format cube/deck building only. Yu-Gi-Oh! and all related trademarks belong to Konami / Kazuki Takahashi / Studio Dice. Never use proxies in sanctioned official tournaments.</sub>
-</p>
+## 🛠️ Run Locally
+
+No Node, npm, or bundler required. Since the project uses native **ES Modules**, serve it with any static HTTP server (do not open `index.html` directly via `file://`):
+
+```bash
+python3 -m http.server 8080
+# or: npx serve .
+```
+
+Then open `http://localhost:8080`.
+
+---
+
+## ⚖️ Legal & Fair Use Notice
+
+- **Unofficial Fan Project:** **YGO Edison Proxy Forge** is an independent, free, open-source software utility created solely for **casual home playtesting, cube drafting, and deck prototyping**. It is **not** affiliated with, endorsed by, sponsored by, or associated with Konami Digital Entertainment, Konami Group Corporation, Studio Dice, Shueisha, or Kazuki Takahashi.
+- **Trademarks & Card Data:** *Yu-Gi-Oh!* and all related card names, mechanics, and artwork remain the intellectual property of their respective copyright and trademark holders. Card metadata and artwork are retrieved dynamically from the public [YGOPRODeck API](https://ygoprodeck.com/api-guide/) and are not redistributed as standalone datasets by this app.
+- **Non-Commercial & No Tournament Use:** Generated printouts are marked as non-official playtest proxies (`PROXY - NOT FOR TOURNAMENT USE` and custom `GPRX` set identifier). Never sell, trade, or use proxies generated by this tool in sanctioned or official tournaments.
+- **Code License:** Original source code in this repository is licensed under the [MIT License](./LICENSE). Third-party assets, templates, and fonts remain subject to their respective owners' rights; if you are a rights holder with a concern, please open an issue on GitHub and it will be addressed promptly.

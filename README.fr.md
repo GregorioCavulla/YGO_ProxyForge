@@ -1,0 +1,70 @@
+<div align="center">
+
+[![English](https://img.shields.io/badge/🇬🇧_English-EN-1e293b?style=flat-square)](./README.md)
+[![Italiano](https://img.shields.io/badge/🇮🇹_Italiano-IT-1e293b?style=flat-square)](./README.it.md)
+[![Français](https://img.shields.io/badge/🇫🇷_Français-actif-22c55e?style=flat-square)](./README.fr.md)
+[![Deutsch](https://img.shields.io/badge/🇩🇪_Deutsch-DE-1e293b?style=flat-square)](./README.de.md)
+[![Português](https://img.shields.io/badge/🇵🇹_Português-PT-1e293b?style=flat-square)](./README.pt.md)
+
+# 🃏 YGO Edison Proxy Forge
+
+**Proxies prêts à imprimer pour le format Edison (2010 / Pré-Xyz) — 100% statique, multilingue, sans étape de build.**
+
+[![App en ligne](https://img.shields.io/badge/🚀_Ouvrir_l'App-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
+[![Étoiles GitHub](https://img.shields.io/github/stars/GregorioCavulla/YGO_ProxyForge?style=for-the-badge&color=f59e0b)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
+![Statique](https://img.shields.io/badge/100%25-HTML5_Statique_%2B_ES_Modules-3b82f6?style=for-the-badge)
+![Multilingue](https://img.shields.io/badge/Multilingue-IT_%7C_EN_%7C_FR_%7C_DE_%7C_PT-22c55e?style=for-the-badge)
+![Licence: MIT](https://img.shields.io/badge/Licence_Code-MIT-8b5cf6?style=for-the-badge)
+
+</div>
+
+---
+
+**Ciao, amis duellistes !** 👋 *(Développé avec ❤️ depuis l'Italie !)*
+
+**YGO Edison Proxy Forge** génère des proxies de playtest nets à **350 DPI (`59 × 86 mm`)** directement dans votre navigateur — sans backend, sans compilation, et conçu autour d'un véritable moteur **multilingue**.
+
+👉 **[Lancer l'application sur GitHub Pages](https://gregoriocavulla.github.io/YGO_ProxyForge/)**
+
+---
+
+## 🌍 Conçu pour le Multilingue
+
+- **🌐 5 langues supportées (`IT`, `EN`, `FR`, `DE`, `PT`) :** basculez instantanément toute l'interface et les cartes déjà chargées vers le français (ou toute autre langue).
+- **🧠 Résolution intelligente multilingue :** collez une liste mélangée (`3 Dragon Blanc aux Yeux Bleus`, `2 Stardust Dragon`, `1 46986414`) et obtenez **toutes vos cartes traduites dans votre langue cible** via **YGOPRODeck v7**.
+- **🏷️ Traduction complète de la carte :** Types/Sous-types, en-têtes (`[Carte Magie]`, `[Carte Piège]`), attributs (`TÉNÈBRES`, `LUMIÈRE`, `MAGIE`, `PIÈGE`), accents et petites capitales.
+
+---
+
+## ✨ Fonctionnalités clés
+
+- **🎯 Format Edison (Pré-Xyz) :** les 7 cadres classiques (*Normal, Effet, Rituel, Fusion, Synchro, Magie, Piège*).
+- **📥 Import multi-format :** texte libre, fichiers **`.ydk`** (glisser-déposer) et liens **`ydke://`**.
+- **🎨 Moteur Canvas 5 couches (`813 × 1185 px`) :** texte justifié avec mise à l'échelle automatique, gestion des quantités, artworks alternatifs/personnalisés et filigrane proxy.
+- **🔖 Code de Set (`GPRX-FR001`, ...)** avec registre JSON persistant et synchronisation Google Sheets optionnelle.
+- **🖨️ Export PDF (`jsPDF`) :** grille **3×3** centrée sur **A4 / Letter**, traits de coupe et dos **recto/verso en miroir**.
+
+---
+
+## 🐛 Signaler un Bug & Formats Futurs
+
+Vous avez repéré un bug ou une traduction manquante ? **Ouvrez une Issue sur GitHub** (le bouton **"Signaler un Bug / Issue"** est aussi disponible en haut de l'application !).
+
+👉 **[Signaler un Bug sur GitHub](https://github.com/GregorioCavulla/YGO_ProxyForge/issues)**
+
+Pour l'instant, le générateur se concentre sur le **format Edison** (car c'est le format auquel je joue !), mais selon l'intérêt de la communauté et le soutien volontaire au développement open-source, je pourrais envisager d'ajouter les formats plus récents (**Xyz, Pendule, Lien**).
+
+<div align="center">
+
+[![Étoile sur GitHub](https://img.shields.io/badge/⭐_Star_sur_GitHub-181717?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
+[![Ouvrir l'App](https://img.shields.io/badge/🚀_Ouvrir_l'App-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
+[![Signaler un Bug](https://img.shields.io/badge/🐛_Signaler_un_Bug-Issues-ef4444?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/issues)
+
+</div>
+
+---
+
+## ⚖️ Mentions Légales & Fair Use
+
+Projet fan-made non officiel destiné exclusivement au **playtest amical et hors tournoi** (`PROXY - NOT FOR TOURNAMENT USE`). Non affilié à Konami Digital Entertainment, Studio Dice, Shueisha ou Kazuki Takahashi. Données et illustrations issues de l'[API publique YGOPRODeck](https://ygoprodeck.com/api-guide/). Code source original sous [licence MIT](./LICENSE).
+
