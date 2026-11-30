@@ -47,6 +47,16 @@ function cacheDom() {
   dom.loadDeckBtn = document.getElementById('load-deck-btn');
   dom.clearDeckBtn = document.getElementById('clear-deck-btn');
   dom.edisonErrataToggle = document.getElementById('edison-errata-toggle');
+  dom.openErrataModalBtn = document.getElementById('open-errata-modal-btn');
+  dom.errataModal = document.getElementById('errata-modal');
+  dom.errataForm = document.getElementById('errata-form');
+  dom.errataCloseBtn = document.getElementById('errata-close-btn');
+  dom.errataCancelBtn = document.getElementById('errata-cancel-btn');
+  dom.errataCardName = document.getElementById('errata-card-name');
+  dom.errataLookupStatus = document.getElementById('errata-lookup-status');
+  dom.errataCardPasscode = document.getElementById('errata-card-passcode');
+  dom.errataLang = document.getElementById('errata-lang');
+  dom.errataCardDesc = document.getElementById('errata-card-desc');
   dom.progressContainer = document.getElementById('progress-container');
   dom.progressBar = document.getElementById('progress-bar');
   dom.statusMessage = document.getElementById('status-message');
@@ -394,6 +404,115 @@ function bindEvents() {
     if (state.deck.length > 0) {
       await rerenderAllCards();
     }
+  });
+
+  // Pre-errata suggestion modal
+  let errataLookupTimer = null;
+  let lastLookedUpName = '';
+
+  async function lookupErrataPasscode(rawName) {
+    const name = rawName.trim();
+    if (!name || name === lastLookedUpName) return;
+    lastLookedUpName = name;
+
+    dom.errataLookupStatus.textContent = t(state.lang, 'errataLookupSearching');
+    dom.errataLookupStatus.className = 'status-message status-info';
+    try {
+      const { resolved } = await resolveDeckCards(
+        [{ query: name, isId: false, qty: 1, artIndex: 0 }],
+        state.lang
+      );
+      if (resolved[0]?.cardJson) {
+        const c = resolved[0].cardJson;
+        dom.errataCardPasscode.value = String(c.id);
+        dom.errataLookupStatus.textContent = t(state.lang, 'errataLookupFound', {
+          id: c.id,
+          name: c.name,
+        });
+        dom.errataLookupStatus.className = 'status-message status-success';
+      } else {
+        dom.errataLookupStatus.textContent = t(state.lang, 'errataLookupNotFound');
+        dom.errataLookupStatus.className = 'status-message status-warn';
+      }
+    } catch {
+      dom.errataLookupStatus.textContent = t(state.lang, 'errataLookupNotFound');
+      dom.errataLookupStatus.className = 'status-message status-warn';
+    }
+  }
+
+  dom.openErrataModalBtn.addEventListener('click', () => {
+    dom.errataLang.value = state.lang;
+    dom.errataLookupStatus.textContent = '';
+    lastLookedUpName = '';
+    dom.errataModal.showModal();
+  });
+
+  const closeErrataModal = () => dom.errataModal.close();
+  dom.errataCloseBtn.addEventListener('click', closeErrataModal);
+  dom.errataCancelBtn.addEventListener('click', closeErrataModal);
+  dom.errataModal.addEventListener('click', (e) => {
+    if (e.target === dom.errataModal) closeErrataModal();
+  });
+
+  dom.errataCardName.addEventListener('input', () => {
+    clearTimeout(errataLookupTimer);
+    errataLookupTimer = setTimeout(() => lookupErrataPasscode(dom.errataCardName.value), 500);
+  });
+  dom.errataCardName.addEventListener('blur', () => {
+    clearTimeout(errataLookupTimer);
+    lookupErrataPasscode(dom.errataCardName.value);
+  });
+
+  dom.errataForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const cardName = dom.errataCardName.value.trim();
+    const cardDesc = dom.errataCardDesc.value.trim();
+    const textLang = dom.errataLang.value || state.lang;
+    if (!cardName || !cardDesc) return;
+
+    if (!dom.errataCardPasscode.value.trim()) {
+      await lookupErrataPasscode(cardName);
+    }
+
+    const passcode = dom.errataCardPasscode.value.trim() || 'UNKNOWN';
+    const issueTitle = `[Pre-Errata] ${cardName} (${passcode})`;
+    const jsonSnippet = JSON.stringify(
+      {
+        [passcode]: {
+          name: cardName,
+          desc: {
+            [textLang]: cardDesc,
+          },
+        },
+      },
+      null,
+      2
+    );
+
+    const issueBody = [
+      '### Edison Pre-Errata Text Suggestion',
+      '',
+      `- **Card Name:** ${cardName}`,
+      `- **Passcode / ID:** \`${passcode}\``,
+      `- **Language:** \`${textLang}\``,
+      '',
+      '**Pre-errata effect text:**',
+      `> ${cardDesc.replace(/\n/g, '\n> ')}`,
+      '',
+      '**Ready-to-paste `edison_errata.json` snippet:**',
+      '```json',
+      jsonSnippet,
+      '```',
+    ].join('\n');
+
+    const issueUrl =
+      'https://github.com/GregorioCavulla/YGO_ProxyForge/issues/new' +
+      `?title=${encodeURIComponent(issueTitle)}` +
+      `&body=${encodeURIComponent(issueBody)}`;
+
+    window.open(issueUrl, '_blank', 'noopener,noreferrer');
+    dom.errataForm.reset();
+    closeErrataModal();
   });
 
   dom.clearDeckBtn.addEventListener('click', () => {

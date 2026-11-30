@@ -56,6 +56,12 @@
             <input id="edison-errata-toggle" type="checkbox" checked />
             <span data-i18n="edisonErrataLabel">Testi pre-errata Edison (se disponibili)</span>
           </label>
+          <button
+            id="open-errata-modal-btn"
+            type="button"
+            class="link-btn"
+            data-i18n="suggestErrataLink"
+          >Manca un testo pre-errata? Suggeriscilo su GitHub</button>
         </div>
 
         <div id="progress-container" class="progress-wrap" hidden>
@@ -186,6 +192,69 @@
       </footer>
     </main>
   </div>
+
+  <dialog id="errata-modal" class="modal">
+    <form id="errata-form" class="modal-card" method="dialog">
+      <div class="modal-header">
+        <h2 data-i18n="errataModalTitle">Suggerisci Testo Pre-Errata Edison</h2>
+        <button id="errata-close-btn" type="button" class="btn-mini" aria-label="Close">×</button>
+      </div>
+
+      <div class="form-group">
+        <label for="errata-card-name" data-i18n="errataCardNameLabel">Nome carta</label>
+        <input
+          id="errata-card-name"
+          type="text"
+          required
+          data-i18n-placeholder="errataCardNamePlaceholder"
+          placeholder="es. Goyo Guardian o Guardiano Goyo"
+        />
+        <p id="errata-lookup-status" class="status-message status-info"></p>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="errata-card-passcode" data-i18n="errataPasscodeLabel">Passcode / ID</label>
+          <input
+            id="errata-card-passcode"
+            type="text"
+            data-i18n-placeholder="errataPasscodePlaceholder"
+            placeholder="Auto dal nome..."
+          />
+        </div>
+        <div class="form-group">
+          <label for="errata-lang" data-i18n="errataLangLabel">Lingua testo</label>
+          <select id="errata-lang">
+            <option value="it">IT</option>
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+            <option value="de">DE</option>
+            <option value="pt">PT</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="errata-card-desc" data-i18n="errataDescLabel">Testo effetto pre-errata</label>
+        <textarea
+          id="errata-card-desc"
+          rows="5"
+          required
+          data-i18n-placeholder="errataDescPlaceholder"
+          placeholder="Incolla il testo originale dell'era Edison..."
+        ></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button id="errata-cancel-btn" type="button" class="btn btn-secondary" data-i18n="errataCancelBtn">
+          Annulla
+        </button>
+        <button id="errata-submit-btn" type="submit" class="btn btn-primary" data-i18n="errataSubmitBtn">
+          Apri Issue su GitHub
+        </button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>
 
