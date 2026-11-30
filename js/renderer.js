@@ -8,6 +8,7 @@ import {
   getFrameImage,
   getAttributeImage,
   getIconImage,
+  getEffectLogoImage,
   loadArtworkImage,
   ensureFontsLoaded,
   isFontLoaded,
@@ -107,6 +108,12 @@ export const LAYOUT_CONFIG = {
     y: 872,
     fontSize: 22,
     fontFamily: '"YGOEdition", Georgia, serif',
+  },
+  effectBoxWatermark: {
+    centerX: 406.5,
+    centerY: 1001,
+    size: 185,
+    alpha: 0.065,
   },
   watermark: {
     bottomRightX: 772,
@@ -1056,12 +1063,30 @@ function renderWatermarkLayer(ctx, model, watermark) {
 }
 
 /**
+ * Draws the subtle transparent logo watermark centered inside the effect box behind the text.
+ */
+function renderEffectBoxLogoLayer(ctx, logoImg, watermark) {
+  if (!logoImg || !watermark?.effectLogo) return;
+  const cfg = LAYOUT_CONFIG.effectBoxWatermark;
+  ctx.save();
+  ctx.globalAlpha = cfg.alpha;
+  ctx.drawImage(
+    logoImg,
+    cfg.centerX - cfg.size / 2,
+    cfg.centerY - cfg.size / 2,
+    cfg.size,
+    cfg.size
+  );
+  ctx.restore();
+}
+
+/**
  * Renders a complete CardRenderModel onto the given HTMLCanvasElement.
  * @param {HTMLCanvasElement} canvas
  * @param {object} model CardRenderModel
- * @param {{ text: string, mode: 'none' | 'bottom' | 'diagonal' }} watermark
+ * @param {{ text: string, mode: 'none' | 'bottom' | 'diagonal', effectLogo?: boolean }} watermark
  */
-export async function renderCard(canvas, model, watermark = { text: '', mode: 'none' }) {
+export async function renderCard(canvas, model, watermark = { text: '', mode: 'none', effectLogo: false }) {
   canvas.width = CARD_WIDTH;
   canvas.height = CARD_HEIGHT;
   const ctx = canvas.getContext('2d');
@@ -1069,20 +1094,22 @@ export async function renderCard(canvas, model, watermark = { text: '', mode: 'n
   await ensureFontsLoaded();
 
   // Load all required images in parallel
-  const [artworkImg, frameImg, attrImg, levelImg, spellTrapIconImg] = await Promise.all([
+  const [artworkImg, frameImg, attrImg, levelImg, spellTrapIconImg, effectLogoImg] = await Promise.all([
     loadArtworkImage(model.artworkUrl, model.artworkFallbackUrl),
     getFrameImage(model.frameType),
     getAttributeImage(model.attribute),
     model.cardCategory === 'monster' ? getIconImage('level') : Promise.resolve(null),
     model.spellTrapIcon ? getIconImage(model.spellTrapIcon) : Promise.resolve(null),
+    watermark?.effectLogo ? getEffectLogoImage() : Promise.resolve(null),
   ]);
 
   ctx.clearRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 
-  // 5-Layer Pipeline
+  // 5-Layer Pipeline (+ optional subtle effect-box logo behind text)
   renderArtworkLayer(ctx, artworkImg);
   renderFrameLayer(ctx, frameImg);
   await renderIconsLayer(ctx, model, attrImg, levelImg, spellTrapIconImg);
+  renderEffectBoxLogoLayer(ctx, effectLogoImg, watermark);
   renderTextLayer(ctx, model);
   renderWatermarkLayer(ctx, model, watermark);
 }

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YGO Edison Proxy Forge</title>
+  <link id="favicon-link" rel="icon" type="image/png" href="./assets/LogoLight.png" />
   <link rel="stylesheet" href="./css/style.css?v=4" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script type="module" src="./js/app.js"></script>
@@ -12,9 +13,18 @@
   <div class="app-shell">
     <aside class="sidebar">
       <header class="brand-header">
-        <div>
-          <h1 data-i18n="appTitle">YGO Edison Proxy Forge</h1>
-          <p class="subtitle" data-i18n="appSubtitle">Generatore Proxy Formato Edison (Pre-Xyz)</p>
+        <div class="brand-title-wrap">
+          <img
+            src="./assets/LogoLight.png"
+            alt="YGO Edison Proxy Forge"
+            class="brand-logo"
+            width="44"
+            height="44"
+          />
+          <div>
+            <h1 data-i18n="appTitle">YGO Edison Proxy Forge</h1>
+            <p class="subtitle" data-i18n="appSubtitle">Generatore Proxy Formato Edison (Pre-Xyz)</p>
+          </div>
         </div>
         <div class="lang-picker">
           <label for="lang-select" class="sr-only" data-i18n="langLabel">Lingua</label>
@@ -87,6 +97,12 @@
             type="text"
             value="PROXY - NOT FOR TOURNAMENT USE"
           />
+        </div>
+        <div class="form-group checkbox-group">
+          <label for="watermark-effect-logo">
+            <input id="watermark-effect-logo" type="checkbox" checked />
+            <span data-i18n="watermarkEffectLogoLabel">Logo in trasparenza nel box effetto</span>
+          </label>
         </div>
       </section>
 

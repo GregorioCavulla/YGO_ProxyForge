@@ -105,6 +105,19 @@ body {
   gap: 12px;
 }
 
+.brand-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: block;
+}
+
 .brand-header h1 {
   margin: 0;
   font-size: 1.15rem;

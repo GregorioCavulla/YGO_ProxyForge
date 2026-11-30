@@ -6,7 +6,7 @@
 [![Deutsch](https://img.shields.io/badge/🇩🇪_Deutsch-DE-1e293b?style=flat-square)](./README.de.md)
 [![Português](https://img.shields.io/badge/🇵🇹_Português-PT-1e293b?style=flat-square)](./README.pt.md)
 
-# 🃏 YGO Edison Proxy Forge
+# <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/LogoLight.png"><source media="(prefers-color-scheme: light)" srcset="./assets/LogoDark.png"><img src="./assets/LogoDark.png" alt="YGO Edison Proxy Forge Logo" width="44" align="absmiddle" /></picture> YGO Edison Proxy Forge
 
 **Print-ready Yu-Gi-Oh! Edison Format (2010 / Pre-Xyz) playtest proxies — 100% static, deeply multilingual, zero build step.**
 

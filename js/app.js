@@ -9,7 +9,7 @@ import { resolveDeckCards } from './api.js';
 import { mapYgoProToRenderModel } from './model.js';
 import { initCatalog } from './catalog.js';
 import { initEdisonErrata } from './errata.js';
-import { preloadCoreAssets } from './assets.js';
+import { preloadCoreAssets, initAdaptiveFavicon } from './assets.js';
 import { renderCard } from './renderer.js';
 import { exportDeckToPdf } from './pdf.js';
 
@@ -19,6 +19,7 @@ const state = {
   watermark: {
     mode: 'bottom',
     text: 'PROXY - NOT FOR TOURNAMENT USE',
+    effectLogo: true,
   },
   back: {
     mode: 'none',
@@ -63,6 +64,7 @@ function cacheDom() {
 
   dom.watermarkMode = document.getElementById('watermark-mode');
   dom.watermarkText = document.getElementById('watermark-text');
+  dom.watermarkEffectLogo = document.getElementById('watermark-effect-logo');
 
   dom.backMode = document.getElementById('back-mode');
   dom.backUploadGroup = document.getElementById('back-upload-group');
@@ -555,6 +557,10 @@ function bindEvents() {
     clearTimeout(watermarkDebounce);
     watermarkDebounce = setTimeout(() => rerenderAllCards(), 200);
   });
+  dom.watermarkEffectLogo.addEventListener('change', async (e) => {
+    state.watermark.effectLogo = e.target.checked;
+    await rerenderAllCards();
+  });
 
   // Card back controls
   dom.backMode.addEventListener('change', (e) => {
@@ -622,7 +628,12 @@ async function init() {
   cacheDom();
   applyTranslations();
   bindEvents();
-  await Promise.all([preloadCoreAssets(), initCatalog(), initEdisonErrata()]);
+  initAdaptiveFavicon();
+  await Promise.all([
+    preloadCoreAssets(),
+    initCatalog(),
+    initEdisonErrata(),
+  ]);
 }
 
 document.addEventListener('DOMContentLoaded', init);

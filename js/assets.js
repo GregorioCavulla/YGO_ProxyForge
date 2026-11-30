@@ -247,6 +247,10 @@ export async function getClassicBackImage() {
   return loadImageSafe(`${ASSET_BASE_URL}/${BACK_FILE}`);
 }
 
+export async function getEffectLogoImage() {
+  return loadImageSafe(`${ASSET_BASE_URL}/LogoDark.png`);
+}
+
 export function isFontLoaded(family) {
   return loadedFontFamilies.has(family);
 }
@@ -297,8 +301,25 @@ export async function preloadCoreAssets() {
 
   await Promise.all([
     ensureFontsLoaded(),
+    getEffectLogoImage(),
     ...Object.keys(FRAME_FILES).map((frameKey) => getFrameImage(frameKey)),
     ...urls.map((url) => loadImageSafe(url)),
   ]);
+}
+
+/**
+ * Sets the favicon adaptively based on the browser's color scheme
+ * (LogoLight.png on dark UI, LogoDark.png on light UI).
+ */
+export function initAdaptiveFavicon() {
+  const link = document.getElementById('favicon-link');
+  if (!link || typeof window.matchMedia !== 'function') return;
+
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    link.href = `${ASSET_BASE_URL}/${mq.matches ? 'LogoLight.png' : 'LogoDark.png'}`;
+  };
+  apply();
+  mq.addEventListener('change', apply);
 }
 
