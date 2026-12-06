@@ -16,22 +16,77 @@ const PAPER_SIZES_MM = {
 
 const BASE_CARD_W_MM = 59;
 const BASE_CARD_H_MM = 86;
+const BLEED_MM = 0.5;
 const COLS = 3;
 const ROWS = 3;
 const CARDS_PER_PAGE = COLS * ROWS;
 
 /**
- * Converts an HTMLImageElement (including WebP) into a JPEG Data URL via offscreen canvas.
+ * Converts a card canvas or image into a Data URL, optionally extending outer borders by bleedPx.
  */
-function imageToJpegDataUrl(img, width = CARD_WIDTH, height = CARD_HEIGHT) {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#000000';
-  ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(img, 0, 0, width, height);
-  return canvas.toDataURL('image/jpeg', 0.95);
+function sourceToDataUrl(
+  source,
+  { width = CARD_WIDTH, height = CARD_HEIGHT, bleedPx = 0, mimeType = 'image/png', quality, fillBg = false } = {}
+) {
+  let srcCanvas = source;
+  if (!(source instanceof HTMLCanvasElement) || source.width !== width || source.height !== height) {
+    srcCanvas = document.createElement('canvas');
+    srcCanvas.width = width;
+    srcCanvas.height = height;
+    const sctx = srcCanvas.getContext('2d');
+    if (fillBg) {
+      sctx.fillStyle = '#000000';
+      sctx.fillRect(0, 0, width, height);
+    }
+    sctx.drawImage(source, 0, 0, width, height);
+  }
+
+  if (bleedPx <= 0) {
+    return srcCanvas.toDataURL(mimeType, quality);
+  }
+
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = width + 2 * bleedPx;
+  outCanvas.height = height + 2 * bleedPx;
+  const ctx = outCanvas.getContext('2d');
+
+  if (fillBg) {
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+  }
+
+  // Sample slightly inset from the outer edge so rounded/anti-aliased corners never bleed transparent
+  const inset = 4;
+  const spanW = width - 2 * inset;
+  const spanH = height - 2 * inset;
+  const pad = bleedPx + inset;
+
+  // 4 corners
+  ctx.drawImage(srcCanvas, inset, inset, 1, 1, 0, 0, pad, pad);
+  ctx.drawImage(srcCanvas, width - 1 - inset, inset, 1, 1, bleedPx + width - inset, 0, pad, pad);
+  ctx.drawImage(srcCanvas, inset, height - 1 - inset, 1, 1, 0, bleedPx + height - inset, pad, pad);
+  ctx.drawImage(
+    srcCanvas,
+    width - 1 - inset,
+    height - 1 - inset,
+    1,
+    1,
+    bleedPx + width - inset,
+    bleedPx + height - inset,
+    pad,
+    pad
+  );
+
+  // 4 edges
+  ctx.drawImage(srcCanvas, inset, inset, spanW, 1, pad, 0, spanW, pad);
+  ctx.drawImage(srcCanvas, inset, height - 1 - inset, spanW, 1, pad, bleedPx + height - inset, spanW, pad);
+  ctx.drawImage(srcCanvas, inset, inset, 1, spanH, 0, pad, pad, spanH);
+  ctx.drawImage(srcCanvas, width - 1 - inset, inset, 1, spanH, bleedPx + width - inset, pad, pad, spanH);
+
+  // Card face centered
+  ctx.drawImage(srcCanvas, bleedPx, bleedPx, width, height);
+
+  return outCanvas.toDataURL(mimeType, quality);
 }
 
 /**
@@ -70,8 +125,9 @@ export async function exportDeckToPdf(deckItems, options, onProgress) {
   const {
     format = 'a4',
     scale = 100,
-    gap = 1.5,
+    gap = 1,
     cropMarks = true,
+    bleed = true,
     backMode = 'none',
     customBackImage = null,
     watermark = { text: '', mode: 'none' },
@@ -82,6 +138,9 @@ export async function exportDeckToPdf(deckItems, options, onProgress) {
   const cardW = BASE_CARD_W_MM * scaleFactor;
   const cardH = BASE_CARD_H_MM * scaleFactor;
   const gapMm = Math.max(0, Number(gap) || 0);
+  const bleedMm = bleed ? BLEED_MM : 0;
+  const bleedPx = bleedMm > 0 ? Math.round((bleedMm / cardW) * CARD_WIDTH) : 0;
+  const markLen = bleedMm > 0 ? 3 : 2.5;
 
   const gridW = COLS * cardW + (COLS - 1) * gapMm;
   const gridH = ROWS * cardH + (ROWS - 1) * gapMm;
@@ -99,7 +158,7 @@ export async function exportDeckToPdf(deckItems, options, onProgress) {
       await renderCard(offscreenCanvas, item.model, watermark);
       sourceCanvas = offscreenCanvas;
     }
-    frontDataUrls.set(i, sourceCanvas.toDataURL('image/png'));
+    frontDataUrls.set(i, sourceToDataUrl(sourceCanvas, { bleedPx, mimeType: 'image/png' }));
   }
 
   // Expand copies into flat list of item indices
@@ -118,10 +177,10 @@ export async function exportDeckToPdf(deckItems, options, onProgress) {
   if (backMode === 'proxyforge' || backMode === 'classic') {
     const backImg = await getBackImage(backMode);
     if (backImg) {
-      backDataUrl = imageToJpegDataUrl(backImg);
+      backDataUrl = sourceToDataUrl(backImg, { bleedPx, mimeType: 'image/jpeg', quality: 0.95, fillBg: true });
     }
   } else if (backMode === 'custom' && customBackImage) {
-    backDataUrl = imageToJpegDataUrl(customBackImage);
+    backDataUrl = sourceToDataUrl(customBackImage, { bleedPx, mimeType: 'image/jpeg', quality: 0.95, fillBg: true });
   }
 
   const doc = new JsPDF({
@@ -150,10 +209,17 @@ export async function exportDeckToPdf(deckItems, options, onProgress) {
       const y = startY + row * (cardH + gapMm);
 
       const dataUrl = frontDataUrls.get(itemIdx);
-      doc.addImage(dataUrl, 'PNG', x, y, cardW, cardH);
+      doc.addImage(
+        dataUrl,
+        'PNG',
+        x - bleedMm,
+        y - bleedMm,
+        cardW + 2 * bleedMm,
+        cardH + 2 * bleedMm
+      );
 
       if (cropMarks) {
-        drawCropMarks(doc, x, y, cardW, cardH);
+        drawCropMarks(doc, x, y, cardW, cardH, markLen);
       }
     });
 
@@ -167,10 +233,17 @@ export async function exportDeckToPdf(deckItems, options, onProgress) {
         const x = startX + mirroredCol * (cardW + gapMm);
         const y = startY + row * (cardH + gapMm);
 
-        doc.addImage(backDataUrl, 'JPEG', x, y, cardW, cardH);
+        doc.addImage(
+          backDataUrl,
+          'JPEG',
+          x - bleedMm,
+          y - bleedMm,
+          cardW + 2 * bleedMm,
+          cardH + 2 * bleedMm
+        );
 
         if (cropMarks) {
-          drawCropMarks(doc, x, y, cardW, cardH);
+          drawCropMarks(doc, x, y, cardW, cardH, markLen);
         }
       });
     }

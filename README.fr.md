@@ -11,7 +11,8 @@
 **Proxies prêts à imprimer pour le format Edison (2010 / Pré-Xyz) — 100% statique, multilingue, sans étape de build.**
 
 [![App en ligne](https://img.shields.io/badge/🚀_Ouvrir_l'App-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
-[![Étoiles GitHub](https://img.shields.io/github/stars/GregorioCavulla/YGO_ProxyForge?style=for-the-badge&color=f59e0b)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
+[![Télécharger Release](https://img.shields.io/badge/⬇️_Version_Locale-Releases-f59e0b?style=for-the-badge)](https://github.com/GregorioCavulla/YGO_ProxyForge/releases/latest)
+[![Étoiles GitHub](https://img.shields.io/github/stars/GregorioCavulla/YGO_ProxyForge?style=for-the-badge&color=eab308)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
 ![Statique](https://img.shields.io/badge/100%25-HTML5_Statique_%2B_ES_Modules-3b82f6?style=for-the-badge)
 ![Multilingue](https://img.shields.io/badge/Multilingue-IT_%7C_EN_%7C_FR_%7C_DE_%7C_PT-22c55e?style=for-the-badge)
 ![Licence: MIT](https://img.shields.io/badge/Licence_Code-MIT-8b5cf6?style=for-the-badge)
@@ -61,6 +62,12 @@ Pour l'instant, le générateur se concentre sur le **format Edison** (car c'est
 [![Signaler un Bug](https://img.shields.io/badge/🐛_Signaler_un_Bug-Issues-ef4444?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/issues)
 
 </div>
+
+---
+
+## 🛠️ Version Locale Rapide (Conseillée pour > 54 cartes)
+
+Pour les grands decks (**plus de 54 cartes**), la génération PDF dans le navigateur peut prendre plusieurs minutes. Téléchargez la **version locale avec backend Python** depuis **[Releases](https://github.com/GregorioCavulla/YGO_ProxyForge/releases/latest)** (`YGO-ProxyForge-Windows.zip`, `YGO-ProxyForge-macOS.zip` ou `YGO-ProxyForge-Portable.zip`), extrayez l'archive et lancez **`YGO-ProxyForge.exe`** (ou `./start-local.sh` / `Start-Local-Windows.bat`).
 
 ---
 

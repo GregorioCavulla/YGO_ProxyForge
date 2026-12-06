@@ -56,6 +56,7 @@ export const UI_STRINGS = {
     pdfScaleLabel: 'Scala (%)',
     pdfGapLabel: 'Spazio tra carte (mm)',
     pdfCropMarksLabel: 'Crocini di taglio agli angoli',
+    pdfBleedLabel: 'Bleed tipografico (+0,5 mm per lato)',
     exportPdfBtn: 'Genera e Scarica PDF',
     exportingPdf: 'Generazione PDF in corso ({page}/{total})...',
     exportPdfDone: 'PDF generato con successo!',
@@ -72,7 +73,11 @@ export const UI_STRINGS = {
     cardErrataOn: 'Errata ON',
     cardErrataOff: 'Errata OFF',
     totalCardsBadge: '{count} carte',
+    largeDeckWarning:
+      'Hai caricato {count} carte: la generazione del PDF nel browser potrebbe richiedere diversi minuti. Per un numero elevato di carte ti consigliamo di scaricare la versione locale con backend in Python.',
+    largeDeckWarningLink: 'Versione locale Python (GitHub)',
     githubRepoBtn: 'GitHub',
+    downloadLocalBtn: 'Scarica Locale (Python)',
     reportBugBtn: 'Segnala un Bug / Issue',
     footerRepoLink: 'Repository GitHub (GregorioCavulla/YGO_ProxyForge)',
     footerDisclaimer:
@@ -128,6 +133,7 @@ export const UI_STRINGS = {
     pdfScaleLabel: 'Scale (%)',
     pdfGapLabel: 'Card gap (mm)',
     pdfCropMarksLabel: 'Corner crop marks',
+    pdfBleedLabel: 'Print bleed (+0.5 mm per side)',
     exportPdfBtn: 'Generate & Download PDF',
     exportingPdf: 'Generating PDF ({page}/{total})...',
     exportPdfDone: 'PDF generated successfully!',
@@ -144,7 +150,11 @@ export const UI_STRINGS = {
     cardErrataOn: 'Errata ON',
     cardErrataOff: 'Errata OFF',
     totalCardsBadge: '{count} cards',
+    largeDeckWarning:
+      'You loaded {count} cards: browser PDF generation may take several minutes. For a large number of cards, we recommend downloading the local version with the Python backend.',
+    largeDeckWarningLink: 'Local Python version (GitHub)',
     githubRepoBtn: 'GitHub',
+    downloadLocalBtn: 'Download Local (Python)',
     reportBugBtn: 'Report a Bug / Issue',
     footerRepoLink: 'GitHub Repository (GregorioCavulla/YGO_ProxyForge)',
     footerDisclaimer:
@@ -200,6 +210,7 @@ export const UI_STRINGS = {
     pdfScaleLabel: 'Échelle (%)',
     pdfGapLabel: 'Espacement (mm)',
     pdfCropMarksLabel: 'Traits de coupe aux coins',
+    pdfBleedLabel: 'Fond perdu (+0,5 mm par côté)',
     exportPdfBtn: 'Générer et Télécharger PDF',
     exportingPdf: 'Génération du PDF ({page}/{total})...',
     exportPdfDone: 'PDF généré avec succès !',
@@ -216,7 +227,11 @@ export const UI_STRINGS = {
     cardErrataOn: 'Errata ON',
     cardErrataOff: 'Errata OFF',
     totalCardsBadge: '{count} cartes',
+    largeDeckWarning:
+      'Vous avez chargé {count} cartes : la génération du PDF dans le navigateur peut prendre plusieurs minutes. Pour un grand nombre de cartes, nous vous conseillons de télécharger la version locale avec backend Python.',
+    largeDeckWarningLink: 'Version locale Python (GitHub)',
     githubRepoBtn: 'GitHub',
+    downloadLocalBtn: 'Télécharger Locale (Python)',
     reportBugBtn: 'Signaler un Bug / Issue',
     footerRepoLink: 'Dépôt GitHub (GregorioCavulla/YGO_ProxyForge)',
     footerDisclaimer:
@@ -272,6 +287,7 @@ export const UI_STRINGS = {
     pdfScaleLabel: 'Skalierung (%)',
     pdfGapLabel: 'Kartenabstand (mm)',
     pdfCropMarksLabel: 'Schnittmarken an den Ecken',
+    pdfBleedLabel: 'Anschnitt (+0,5 mm pro Seite)',
     exportPdfBtn: 'PDF erstellen & herunterladen',
     exportingPdf: 'Erstelle PDF ({page}/{total})...',
     exportPdfDone: 'PDF erfolgreich erstellt!',
@@ -288,7 +304,11 @@ export const UI_STRINGS = {
     cardErrataOn: 'Errata ON',
     cardErrataOff: 'Errata OFF',
     totalCardsBadge: '{count} Karten',
+    largeDeckWarning:
+      'Du hast {count} Karten geladen: Die PDF-Erstellung im Browser kann mehrere Minuten dauern. Für eine große Anzahl an Karten empfehlen wir, die lokale Version mit Python-Backend herunterzuladen.',
+    largeDeckWarningLink: 'Lokale Python-Version (GitHub)',
     githubRepoBtn: 'GitHub',
+    downloadLocalBtn: 'Lokal laden (Python)',
     reportBugBtn: 'Bug / Issue melden',
     footerRepoLink: 'GitHub-Repository (GregorioCavulla/YGO_ProxyForge)',
     footerDisclaimer:
@@ -344,6 +364,7 @@ export const UI_STRINGS = {
     pdfScaleLabel: 'Escala (%)',
     pdfGapLabel: 'Espaço entre cartas (mm)',
     pdfCropMarksLabel: 'Marcas de corte nos cantos',
+    pdfBleedLabel: 'Sangria de impressão (+0,5 mm por lado)',
     exportPdfBtn: 'Gerar e Baixar PDF',
     exportingPdf: 'Gerando PDF ({page}/{total})...',
     exportPdfDone: 'PDF gerado com sucesso!',
@@ -360,7 +381,11 @@ export const UI_STRINGS = {
     cardErrataOn: 'Errata ON',
     cardErrataOff: 'Errata OFF',
     totalCardsBadge: '{count} cartas',
+    largeDeckWarning:
+      'Você carregou {count} cartas: a geração do PDF no navegador pode levar vários minutos. Para um número elevado de cartas, recomendamos baixar a versão local com backend em Python.',
+    largeDeckWarningLink: 'Versão local Python (GitHub)',
     githubRepoBtn: 'GitHub',
+    downloadLocalBtn: 'Baixar Local (Python)',
     reportBugBtn: 'Reportar Bug / Issue',
     footerRepoLink: 'Repositório GitHub (GregorioCavulla/YGO_ProxyForge)',
     footerDisclaimer:

@@ -309,6 +309,35 @@ select:focus {
 .status-warn { color: var(--warn); }
 .status-error { color: var(--danger); }
 
+.large-deck-warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+.large-deck-warning[hidden] {
+  display: none;
+}
+
+.large-deck-warning-link {
+  color: #fbbf24;
+  font-weight: 700;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.large-deck-warning-link:hover {
+  color: #fef3c7;
+}
+
 /* Preview Area */
 .preview-area {
   padding: 20px 24px;
@@ -347,6 +376,21 @@ select:focus {
   color: var(--text-main);
   border-color: var(--primary);
   background: rgba(59, 130, 246, 0.1);
+}
+
+.toolbar-link-download {
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+
+.toolbar-link-download:hover {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.14);
+  color: #a7f3d0;
+}
+
+.toolbar-link-download[hidden] {
+  display: none;
 }
 
 .toolbar-link-bug:hover {

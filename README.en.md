@@ -11,7 +11,8 @@
 **Print-ready Yu-Gi-Oh! Edison Format (2010 / Pre-Xyz) playtest proxies — 100% static, deeply multilingual, zero build step.**
 
 [![Live App](https://img.shields.io/badge/🚀_Open_Live_App-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
-[![GitHub Stars](https://img.shields.io/github/stars/GregorioCavulla/YGO_ProxyForge?style=for-the-badge&color=f59e0b)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
+[![Download Release](https://img.shields.io/badge/⬇️_Download_Local_Version-Releases-f59e0b?style=for-the-badge)](https://github.com/GregorioCavulla/YGO_ProxyForge/releases/latest)
+[![GitHub Stars](https://img.shields.io/github/stars/GregorioCavulla/YGO_ProxyForge?style=for-the-badge&color=eab308)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
 ![Static](https://img.shields.io/badge/100%25-Static_HTML5_%2B_ES_Modules-3b82f6?style=for-the-badge)
 ![Multilingual](https://img.shields.io/badge/Multilingual-IT_%7C_EN_%7C_FR_%7C_DE_%7C_PT-22c55e?style=for-the-badge)
 ![License: MIT](https://img.shields.io/badge/Code_License-MIT-8b5cf6?style=for-the-badge)
@@ -80,16 +81,25 @@ However, if there is strong community interest (and voluntary developer support)
 
 ---
 
-## 🛠️ Run Locally
+## 🛠️ Fast Local Version (Recommended for > 54 cards)
 
-No Node, npm, or bundler required. Since the project uses native **ES Modules**, serve it with any static HTTP server (do not open `index.html` directly via `file://`):
+The GitHub Pages web app generates PDFs directly inside your browser, which can take several minutes for large decks (**> 54 cards**).  
+To export large decks in **a few seconds**, download the **local version with Python backend (Pillow + ReportLab)** from **[GitHub Releases](https://github.com/GregorioCavulla/YGO_ProxyForge/releases/latest)**:
 
+### 1️⃣ Ready-to-run Bundle (Windows / macOS — no Python needed)
+1. Go to **[GitHub Releases](https://github.com/GregorioCavulla/YGO_ProxyForge/releases/latest)** and download `YGO-ProxyForge-Windows.zip` (or `YGO-ProxyForge-macOS.zip`).
+2. Extract the `.zip` archive.
+3. Double-click **`YGO-ProxyForge.exe`**: your browser will automatically open `http://127.0.0.1:8000` (keep the console window open while using the app).
+
+### 2️⃣ Portable / Linux / From Source (Python 3.10+)
+Download `YGO-ProxyForge-Portable.zip` from Releases (or clone the repo) and run:
+- **Windows:** double-click **`Start-Local-Windows.bat`**
+- **macOS / Linux:**
 ```bash
-python3 -m http.server 8080
-# or: npx serve .
+chmod +x start-local.sh
+./start-local.sh
 ```
-
-Then open `http://localhost:8080`.
+*(Automatically sets up `.venv`, installs dependencies on first launch, and opens the app in your browser).*
 
 ---
 

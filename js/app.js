@@ -12,6 +12,7 @@ import { initEdisonErrata, getEdisonErrataOverride } from './errata.js';
 import { preloadCoreAssets, initAdaptiveFavicon } from './assets.js';
 import { renderCard } from './renderer.js';
 import { exportDeckToPdf } from './pdf.js';
+import { detectPythonBackend, exportDeckViaPythonServer } from './pdf_server.js';
 
 const state = {
   lang: 'it',
@@ -28,12 +29,14 @@ const state = {
   pdf: {
     format: 'a4',
     scale: 100,
-    gap: 1.5,
+    gap: 1,
     cropMarks: true,
+    bleed: true,
   },
   // Array of { uid, cardJson, qty, artIndex, customArtUrl, model, canvas }
   deck: [],
   isLoading: false,
+  hasPythonBackend: false,
 };
 
 let uidCounter = 1;
@@ -74,11 +77,15 @@ function cacheDom() {
   dom.pdfScale = document.getElementById('pdf-scale');
   dom.pdfGap = document.getElementById('pdf-gap');
   dom.pdfCropMarks = document.getElementById('pdf-crop-marks');
+  dom.pdfBleed = document.getElementById('pdf-bleed');
   dom.exportPdfBtn = document.getElementById('export-pdf-btn');
 
   dom.previewGrid = document.getElementById('preview-grid');
   dom.previewEmpty = document.getElementById('preview-empty');
   dom.totalCardsBadge = document.getElementById('total-cards-badge');
+  dom.largeDeckWarning = document.getElementById('large-deck-warning');
+  dom.largeDeckWarningText = document.getElementById('large-deck-warning-text');
+  dom.downloadLocalLink = document.getElementById('download-local-link');
 }
 
 function applyTranslations() {
@@ -119,6 +126,14 @@ function updateTotalBadge() {
   dom.totalCardsBadge.textContent = t(state.lang, 'totalCardsBadge', { count: totalCopies });
   dom.previewEmpty.hidden = state.deck.length > 0;
   dom.exportPdfBtn.disabled = state.deck.length === 0 || state.isLoading;
+
+  if (dom.largeDeckWarning && dom.largeDeckWarningText) {
+    const showLargeWarning = totalCopies > 54 && !state.hasPythonBackend;
+    dom.largeDeckWarning.hidden = !showLargeWarning;
+    if (showLargeWarning) {
+      dom.largeDeckWarningText.textContent = t(state.lang, 'largeDeckWarning', { count: totalCopies });
+    }
+  }
 }
 
 function syncCardErrataButton(item) {
@@ -622,6 +637,12 @@ function bindEvents() {
   dom.pdfCropMarks.addEventListener('change', (e) => {
     state.pdf.cropMarks = e.target.checked;
   });
+  dom.pdfBleed.addEventListener('change', (e) => {
+    state.pdf.bleed = e.target.checked;
+    const nextGap = state.pdf.bleed ? 1 : 0;
+    state.pdf.gap = nextGap;
+    dom.pdfGap.value = String(nextGap);
+  });
 
   dom.exportPdfBtn.addEventListener('click', async () => {
     if (state.deck.length === 0) {
@@ -629,22 +650,31 @@ function bindEvents() {
       return;
     }
     dom.exportPdfBtn.disabled = true;
+    const pdfOptions = {
+      format: state.pdf.format,
+      scale: state.pdf.scale,
+      gap: state.pdf.gap,
+      cropMarks: state.pdf.cropMarks,
+      bleed: state.pdf.bleed,
+      backMode: state.back.mode,
+      customBackImage: state.back.customImage,
+      watermark: state.watermark,
+    };
     try {
-      await exportDeckToPdf(
-        state.deck,
-        {
-          format: state.pdf.format,
-          scale: state.pdf.scale,
-          gap: state.pdf.gap,
-          cropMarks: state.pdf.cropMarks,
-          backMode: state.back.mode,
-          customBackImage: state.back.customImage,
-          watermark: state.watermark,
-        },
-        (page, total) => {
+      if (state.hasPythonBackend) {
+        setStatus(
+          t(state.lang, 'exportingPdf', {
+            page: 1,
+            total: Math.max(1, Math.ceil(state.deck.reduce((s, d) => s + d.qty, 0) / 9)),
+          }),
+          'info'
+        );
+        await exportDeckViaPythonServer(state.deck, pdfOptions);
+      } else {
+        await exportDeckToPdf(state.deck, pdfOptions, (page, total) => {
           setStatus(t(state.lang, 'exportingPdf', { page, total }), 'info');
-        }
-      );
+        });
+      }
       setStatus(t(state.lang, 'exportPdfDone'), 'success');
     } catch (err) {
       console.error(err);
@@ -660,11 +690,17 @@ async function init() {
   applyTranslations();
   bindEvents();
   initAdaptiveFavicon();
-  await Promise.all([
+  const [, , , hasPython] = await Promise.all([
     preloadCoreAssets(),
     initCatalog(),
     initEdisonErrata(),
+    detectPythonBackend(),
   ]);
+  state.hasPythonBackend = hasPython;
+  if (hasPython && dom.downloadLocalLink) {
+    dom.downloadLocalLink.hidden = true;
+  }
+  updateTotalBadge();
 }
 
 document.addEventListener('DOMContentLoaded', init);

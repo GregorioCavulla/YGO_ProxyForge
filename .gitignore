@@ -14,6 +14,15 @@ Desktop.ini
 node_modules/
 *.log
 
+# Python / Local Server / Packaging
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+cache/
+dist/
+build/
+*.spec
+
 # Local prompt / scratch notes
 prompt.md
-

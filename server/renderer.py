@@ -1,0 +1,401 @@
+from __future__ import annotations
+
+import base64
+import hashlib
+import io
+import threading
+from collections import deque
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+import requests
+from PIL import Image, ImageDraw, ImageFont
+
+from .config import (
+    ARTWORK_CACHE_DIR,
+    ASSETS_DIR,
+    ATTRIBUTE_FILES,
+    BACK_FILES,
+    CARD_HEIGHT,
+    CARD_WIDTH,
+    FONT_FILES,
+    FRAME_FILES,
+    ICON_FILES,
+)
+
+_LOCK = threading.Lock()
+_HTTP_SESSION = requests.Session()
+_HTTP_SESSION.headers.update({"User-Agent": "YGO-ProxyForge-Local/1.0"})
+
+
+def _asset_path(rel_path: str) -> Path:
+    return ASSETS_DIR / rel_path
+
+
+@lru_cache(maxsize=32)
+def get_font(key: str, size: int) -> ImageFont.FreeTypeFont:
+    rel = FONT_FILES.get(key, FONT_FILES["effect"])
+    return ImageFont.truetype(str(_asset_path(rel)), size=max(1, int(size)))
+
+
+def _ensure_frame_transparency(img: Image.Image) -> Image.Image:
+    """Punch out opaque white artwork window from lossy WebP frames (cached per frame)."""
+    rgba = img.convert("RGBA")
+    w, h = rgba.size
+    px = rgba.load()
+    cx, cy = int(w * 0.5), int(h * 0.44)
+    r, g, b, a = px[cx, cy]
+    if a < 200 or r < 220 or g < 220 or b < 220:
+        return rgba
+
+    min_x, max_x = int(w * 0.08), int(w * 0.92)
+    min_y, max_y = int(h * 0.16), int(h * 0.72)
+    visited = bytearray(w * h)
+    q = deque([(cx, cy)])
+    visited[cy * w + cx] = 1
+
+    def is_near_white(x: int, y: int) -> bool:
+        pr, pg, pb, _ = px[x, y]
+        return min(pr, pg, pb) >= 205 and (max(pr, pg, pb) - min(pr, pg, pb)) <= 32
+
+    while q:
+        x, y = q.popleft()
+        px[x, y] = (0, 0, 0, 0)
+        for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            if min_x <= nx <= max_x and min_y <= ny <= max_y:
+                idx = ny * w + nx
+                if not visited[idx] and is_near_white(nx, ny):
+                    visited[idx] = 1
+                    q.append((nx, ny))
+    return rgba
+
+
+@lru_cache(maxsize=16)
+def get_frame_image(frame_type: str) -> Image.Image:
+    rel = FRAME_FILES.get(frame_type, FRAME_FILES["effect"])
+    with Image.open(_asset_path(rel)) as im:
+        resized = im.convert("RGBA").resize((CARD_WIDTH, CARD_HEIGHT), Image.Resampling.LANCZOS)
+        return _ensure_frame_transparency(resized)
+
+
+@lru_cache(maxsize=16)
+def get_attribute_image(attr: str) -> Image.Image | None:
+    rel = ATTRIBUTE_FILES.get((attr or "").upper())
+    if not rel:
+        return None
+    with Image.open(_asset_path(rel)) as im:
+        return im.convert("RGBA")
+
+
+@lru_cache(maxsize=16)
+def get_icon_image(icon_key: str) -> Image.Image | None:
+    rel = ICON_FILES.get((icon_key or "").lower())
+    if not rel:
+        return None
+    with Image.open(_asset_path(rel)) as im:
+        return im.convert("RGBA")
+
+
+@lru_cache(maxsize=4)
+def get_effect_logo_image() -> Image.Image | None:
+    p = _asset_path("LogoDark.png")
+    if not p.exists():
+        return None
+    with Image.open(p) as im:
+        return im.convert("RGBA")
+
+
+@lru_cache(maxsize=4)
+def get_back_image(back_mode: str) -> Image.Image | None:
+    rel = BACK_FILES.get(back_mode)
+    if not rel:
+        return None
+    with Image.open(_asset_path(rel)) as im:
+        return im.convert("RGB").resize((CARD_WIDTH, CARD_HEIGHT), Image.Resampling.LANCZOS)
+
+
+def decode_data_url_image(data_url: str) -> Image.Image | None:
+    if not data_url or not data_url.startswith("data:image/"):
+        return None
+    try:
+        _, b64 = data_url.split(",", 1)
+        raw = base64.b64decode(b64)
+        return Image.open(io.BytesIO(raw)).convert("RGBA")
+    except Exception:
+        return None
+
+
+def load_artwork_image(url: str, fallback_url: str = "") -> Image.Image | None:
+    if not url:
+        return None
+    if url.startswith("data:image/"):
+        return decode_data_url_image(url)
+
+    for candidate in [u for u in (url, fallback_url) if u]:
+        key = hashlib.sha256(candidate.encode("utf-8")).hexdigest()
+        cache_path = ARTWORK_CACHE_DIR / f"{key}.img"
+        if cache_path.exists():
+            try:
+                with Image.open(cache_path) as im:
+                    return im.convert("RGBA")
+            except Exception:
+                pass
+        try:
+            resp = _HTTP_SESSION.get(candidate, timeout=15)
+            resp.raise_for_status()
+            with _LOCK:
+                cache_path.write_bytes(resp.content)
+            return Image.open(io.BytesIO(resp.content)).convert("RGBA")
+        except Exception:
+            continue
+    return None
+
+
+def _draw_cover_image(base: Image.Image, img: Image.Image, x: int, y: int, w: int, h: int) -> None:
+    iw, ih = img.size
+    if iw == 0 or ih == 0:
+        return
+    scale = max(w / iw, h / ih)
+    nw, nh = max(1, int(round(iw * scale))), max(1, int(round(ih * scale)))
+    resized = img.resize((nw, nh), Image.Resampling.LANCZOS)
+    left = max(0, (nw - w) // 2)
+    top = max(0, (nh - h) // 2)
+    cropped = resized.crop((left, top, left + w, top + h))
+    base.paste(cropped, (x, y), cropped if cropped.mode == "RGBA" else None)
+
+
+def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_width: int) -> list[str]:
+    lines: list[str] = []
+    for paragraph in (text or "").replace("\r\n", "\n").split("\n"):
+        words = paragraph.split()
+        if not words:
+            lines.append("")
+            continue
+        current = words[0]
+        for word in words[1:]:
+            candidate = f"{current} {word}"
+            if draw.textlength(candidate, font=font) <= max_width:
+                current = candidate
+            else:
+                lines.append(current)
+                current = word
+        lines.append(current)
+    return lines
+
+
+def _draw_compressed_text(
+    canvas: Image.Image,
+    text: str,
+    x: int,
+    y: int,
+    max_width: int,
+    font: ImageFont.FreeTypeFont,
+    fill: str,
+    anchor: str = "ls",
+) -> None:
+    if not text:
+        return
+    probe = ImageDraw.Draw(canvas)
+    tw = probe.textlength(text, font=font)
+    if tw <= max_width or tw <= 0:
+        probe.text((x, y), text, font=font, fill=fill, anchor=anchor)
+        return
+
+    # Render onto temporary strip using the exact requested anchor baseline/top, then compress X
+    bbox = probe.textbbox((0, 0), text, font=font, anchor=anchor)
+    th = max(1, bbox[3] - bbox[1] + 8)
+    tw_int = max(1, int(round(tw)) + 8)
+    strip = Image.new("RGBA", (tw_int, th), (0, 0, 0, 0))
+    sdraw = ImageDraw.Draw(strip)
+    origin_y = -bbox[1] + 4
+    sdraw.text((2, origin_y), text, font=font, fill=fill, anchor=anchor)
+    compressed = strip.resize((max(1, int(max_width)), th), Image.Resampling.LANCZOS)
+
+    paste_x = x - int(max_width) if anchor.startswith("r") else x
+    paste_y = y - origin_y
+    canvas.paste(compressed, (paste_x, paste_y), compressed)
+
+
+def render_card_image(model: dict[str, Any], watermark: dict[str, Any] | None = None) -> Image.Image:
+    """Renders a CardRenderModel dict into an 813x1185 RGBA Pillow Image."""
+    watermark = watermark or {}
+    frame_type = model.get("frameType", "effect")
+    is_monster = model.get("cardCategory") == "monster"
+    is_light_title = frame_type in ("spell", "trap")
+
+    canvas = Image.new("RGBA", (CARD_WIDTH, CARD_HEIGHT), (18, 18, 18, 255))
+
+    # 1. Artwork layer (x=92, y=214, w=629, h=622)
+    artwork = load_artwork_image(model.get("artworkUrl", ""), model.get("artworkFallbackUrl", ""))
+    if artwork is not None:
+        _draw_cover_image(canvas, artwork, 92, 214, 629, 622)
+
+    # 2. Frame layer
+    frame_img = get_frame_image(frame_type)
+    canvas.paste(frame_img, (0, 0), frame_img)
+
+    # 3. Attribute & Level / Spell-Trap icons
+    attr_img = get_attribute_image(model.get("attribute", ""))
+    if attr_img is not None:
+        attr_resized = attr_img.resize((72, 72), Image.Resampling.LANCZOS)
+        canvas.paste(attr_resized, (684, 58), attr_resized)
+
+    draw = ImageDraw.Draw(canvas)
+    attr_label = model.get("attributeLabel") or model.get("attribute") or ""
+    if attr_label:
+        attr_font = get_font("type_bold", 11)
+        draw.text((720, 63), str(attr_label).strip().upper(), font=attr_font, fill="#ffffff", anchor="mm")
+
+    if is_monster:
+        level = int(model.get("level") or 0)
+        star_img = get_icon_image("level")
+        if star_img is not None and level > 0:
+            star_resized = star_img.resize((46, 46), Image.Resampling.LANCZOS)
+            for i in range(min(level, 12)):
+                sx = 730 - 46 - i * (46 + 5)
+                canvas.paste(star_resized, (sx, 148), star_resized)
+    else:
+        header_text = model.get("typeLine") or model.get("spellTrapHeader") or ""
+        icon_key = model.get("spellTrapIcon")
+        st_font = get_font("type_bold", 32)
+        if icon_key:
+            icon_img = get_icon_image(icon_key)
+            if icon_img is not None:
+                # Draw "[Header  Icon]" right-aligned at x=734, y=184 (alphabetic baseline)
+                close_w = draw.textlength("]", font=st_font)
+                icon_size = 36
+                gap = 7
+                closing_gap = 2
+                icon_x = int(round(734 - close_w - closing_gap - icon_size))
+                icon_y = 184 - icon_size + 5
+                draw.text((734, 184), "]", font=st_font, fill="#111111", anchor="rs")
+                icon_resized = icon_img.resize((icon_size, icon_size), Image.Resampling.LANCZOS)
+                canvas.paste(icon_resized, (icon_x, icon_y), icon_resized)
+                prefix = header_text.rstrip("]").rstrip()
+                draw.text((icon_x - gap, 184), prefix, font=st_font, fill="#111111", anchor="rs")
+            else:
+                draw.text((734, 184), header_text, font=st_font, fill="#111111", anchor="rs")
+        elif header_text:
+            draw.text((734, 184), header_text, font=st_font, fill="#111111", anchor="rs")
+
+    # 4. Optional subtle effect-box watermark logo
+    if watermark.get("effectLogo"):
+        logo = get_effect_logo_image()
+        if logo is not None:
+            size = 185
+            logo_resized = logo.resize((size, size), Image.Resampling.LANCZOS)
+            alpha = logo_resized.getchannel("A").point(lambda a: int(a * 0.065))
+            logo_resized.putalpha(alpha)
+            canvas.paste(logo_resized, (int(406.5 - size / 2), int(1001 - size / 2)), logo_resized)
+
+    # 5. Text layer
+    title_color = "#ffffff" if is_light_title else "#111111"
+    title_font = get_font("title", 80)
+    _draw_compressed_text(canvas, model.get("name", ""), 60, 114, 618, title_font, title_color, anchor="ls")
+
+    cursor_y = 893
+    box_x, box_w = 62, 689
+    max_box_h = 166 if is_monster else 218
+
+    if is_monster and model.get("typeLine"):
+        type_font = get_font("type_bold", 30)
+        baseline_y = cursor_y + round(30 * 0.78)
+        _draw_compressed_text(canvas, model["typeLine"], box_x, baseline_y, box_w, type_font, "#111111", anchor="ls")
+        type_offset = round(30 * 0.85) + 7
+        cursor_y += type_offset
+        available_h = max(40, max_box_h - type_offset)
+    else:
+        available_h = max_box_h
+
+    desc = model.get("desc") or model.get("description") or ""
+    is_flavor = bool(model.get("isNormalMonster") or model.get("isFlavorText"))
+    desc_font_key = "lore_italic" if is_flavor else "effect"
+    chosen_font = get_font(desc_font_key, 13)
+    chosen_lines: list[str] = []
+    chosen_lh = 15
+
+    for size in range(25, 12, -1):
+        font = get_font(desc_font_key, size)
+        lines = _wrap_text(draw, desc, font, box_w)
+        lh = int(round(size * 1.15))
+        if len(lines) * lh <= available_h:
+            chosen_font = font
+            chosen_lines = lines
+            chosen_lh = lh
+            break
+    else:
+        chosen_font = get_font(desc_font_key, 13)
+        chosen_lines = _wrap_text(draw, desc, chosen_font, box_w)
+        chosen_lh = int(round(13 * 1.15))
+
+    for idx, line in enumerate(chosen_lines):
+        ly = cursor_y + idx * chosen_lh
+        if ly + chosen_lh > 893 + max_box_h + 6:
+            break
+        draw.text((box_x, ly), line, font=chosen_font, fill="#111111", anchor="la")
+
+    if is_monster:
+        stats_font = get_font("type_bold", 30)
+        if model.get("atk") is not None:
+            draw.text((510, 1106), str(model["atk"]), font=stats_font, fill="#111111", anchor="ls")
+        if model.get("def") is not None:
+            draw.text((676, 1106), str(model["def"]), font=stats_font, fill="#111111", anchor="ls")
+
+    edition_font = get_font("edition", 23)
+    if model.get("passcode"):
+        passcode_color = "#f0f0f0" if is_light_title else "#111111"
+        draw.text((44, 1150), str(model["passcode"]), font=edition_font, fill=passcode_color, anchor="ls")
+    if model.get("setCode"):
+        set_font = get_font("edition", 22)
+        draw.text((728, 872), str(model["setCode"]), font=set_font, fill="#111111", anchor="rs")
+
+    # 6. Proxy watermark text
+    wm_text = (watermark.get("text") or "").strip()
+    wm_mode = watermark.get("mode", "none")
+    if wm_text and wm_mode == "bottom":
+        wm_font = get_font("edition", 19)
+        wm_color = (255, 255, 255, 224) if is_light_title else (20, 20, 20, 224)
+        draw.text((772, 1150), wm_text, font=wm_font, fill=wm_color, anchor="rs")
+    elif wm_text and wm_mode == "diagonal":
+        wm_font = get_font("type_bold", 34)
+        overlay = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+        odraw = ImageDraw.Draw(overlay)
+        odraw.text((CARD_WIDTH // 2, 525), wm_text, font=wm_font, fill=(255, 255, 255, 122), anchor="mm")
+        rotated = overlay.rotate(35, center=(CARD_WIDTH // 2, 525), resample=Image.Resampling.BICUBIC)
+        canvas = Image.alpha_composite(canvas, rotated)
+
+    return canvas
+
+
+def apply_bleed(img: Image.Image, bleed_px: int) -> Image.Image:
+    """Extends the outer border of a card image by bleed_px on all 4 sides."""
+    if bleed_px <= 0:
+        return img
+    src = img.convert("RGB")
+    w, h = src.size
+    out = Image.new("RGB", (w + 2 * bleed_px, h + 2 * bleed_px), (0, 0, 0))
+
+    inset = 4
+    pad = bleed_px + inset
+    span_w = w - 2 * inset
+    span_h = h - 2 * inset
+
+    # 4 corners
+    out.paste(src.crop((inset, inset, inset + 1, inset + 1)).resize((pad, pad)), (0, 0))
+    out.paste(src.crop((w - 1 - inset, inset, w - inset, inset + 1)).resize((pad, pad)), (bleed_px + w - inset, 0))
+    out.paste(src.crop((inset, h - 1 - inset, inset + 1, h - inset)).resize((pad, pad)), (0, bleed_px + h - inset))
+    out.paste(
+        src.crop((w - 1 - inset, h - 1 - inset, w - inset, h - inset)).resize((pad, pad)),
+        (bleed_px + w - inset, bleed_px + h - inset),
+    )
+
+    # 4 edges
+    out.paste(src.crop((inset, inset, w - inset, inset + 1)).resize((span_w, pad)), (pad, 0))
+    out.paste(src.crop((inset, h - 1 - inset, w - inset, h - inset)).resize((span_w, pad)), (pad, bleed_px + h - inset))
+    out.paste(src.crop((inset, inset, inset + 1, h - inset)).resize((pad, span_h)), (0, pad))
+    out.paste(src.crop((w - 1 - inset, inset, w - inset, h - inset)).resize((pad, span_h)), (bleed_px + w - inset, pad))
+
+    # Center card
+    out.paste(src, (bleed_px, bleed_px))
+    return out

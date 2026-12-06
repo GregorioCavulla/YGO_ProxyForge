@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,18 +10,13 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script type="module" src="./js/app.js"></script>
 </head>
+
 <body>
   <div class="app-shell">
     <aside class="sidebar">
       <header class="brand-header">
         <div class="brand-title-wrap">
-          <img
-            src="./assets/LogoLight.png"
-            alt="YGO Edison Proxy Forge"
-            class="brand-logo"
-            width="44"
-            height="44"
-          />
+          <img src="./assets/LogoLight.png" alt="YGO Edison Proxy Forge" class="brand-logo" width="44" height="44" />
           <div>
             <h1 data-i18n="appTitle">YGO Edison Proxy Forge</h1>
             <p class="subtitle" data-i18n="appSubtitle">Generatore Proxy Formato Edison (Pre-Xyz)</p>
@@ -40,12 +36,8 @@
 
       <section class="panel">
         <h2 data-i18n="deckInputTitle">Importa Deck</h2>
-        <textarea
-          id="deck-input"
-          rows="7"
-          data-i18n-placeholder="deckPlaceholder"
-          placeholder="Incolla lista carte o link ydke://..."
-        ></textarea>
+        <textarea id="deck-input" rows="7" data-i18n-placeholder="deckPlaceholder"
+          placeholder="Incolla lista carte o link ydke://..."></textarea>
 
         <div id="ydk-dropzone" class="dropzone" tabindex="0" role="button">
           <span data-i18n="dropzoneText">Trascina qui un file .ydk oppure clicca per selezionarlo</span>
@@ -66,12 +58,8 @@
             <input id="edison-errata-toggle" type="checkbox" checked />
             <span data-i18n="edisonErrataLabel">Testi pre-errata Edison (se disponibili)</span>
           </label>
-          <button
-            id="open-errata-modal-btn"
-            type="button"
-            class="link-btn"
-            data-i18n="suggestErrataLink"
-          >Manca un testo pre-errata? Suggeriscilo su GitHub</button>
+          <button id="open-errata-modal-btn" type="button" class="link-btn" data-i18n="suggestErrataLink">Manca un testo
+            pre-errata? Suggeriscilo su GitHub</button>
         </div>
 
         <div id="progress-container" class="progress-wrap" hidden>
@@ -92,11 +80,7 @@
         </div>
         <div class="form-group">
           <label for="watermark-text" data-i18n="watermarkTextLabel">Testo watermark</label>
-          <input
-            id="watermark-text"
-            type="text"
-            value="PROXY - NOT FOR TOURNAMENT USE"
-          />
+          <input id="watermark-text" type="text" value="PROXY - NOT FOR TOURNAMENT USE" />
         </div>
         <div class="form-group checkbox-group">
           <label for="watermark-effect-logo">
@@ -141,7 +125,7 @@
         <div class="form-grid-2">
           <div class="form-group">
             <label for="pdf-gap" data-i18n="pdfGapLabel">Spazio tra carte (mm)</label>
-            <input id="pdf-gap" type="number" min="0" max="10" step="0.5" value="1.5" />
+            <input id="pdf-gap" type="number" min="0" max="10" step="0.5" value="1" />
           </div>
           <div class="form-group checkbox-group">
             <label for="pdf-crop-marks">
@@ -149,6 +133,12 @@
               <span data-i18n="pdfCropMarksLabel">Crocini di taglio agli angoli</span>
             </label>
           </div>
+        </div>
+        <div class="form-group checkbox-group">
+          <label for="pdf-bleed">
+            <input id="pdf-bleed" type="checkbox" checked />
+            <span data-i18n="pdfBleedLabel">Bleed tipografico (+0,5 mm per lato)</span>
+          </label>
         </div>
 
         <button id="export-pdf-btn" type="button" class="btn btn-accent btn-full" disabled data-i18n="exportPdfBtn">
@@ -160,22 +150,22 @@
     <main class="preview-area">
       <div class="preview-toolbar">
         <div class="toolbar-links">
-          <a
-            href="https://github.com/GregorioCavulla/YGO_ProxyForge"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="toolbar-link"
-            data-i18n="githubRepoBtn"
-          >GitHub</a>
-          <a
-            href="https://github.com/GregorioCavulla/YGO_ProxyForge/issues/new"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="toolbar-link toolbar-link-bug"
-            data-i18n="reportBugBtn"
-          >Segnala un Bug</a>
+          <a href="https://github.com/GregorioCavulla/YGO_ProxyForge" target="_blank" rel="noopener noreferrer"
+            class="toolbar-link" data-i18n="githubRepoBtn">GitHub</a>
+          <a id="download-local-link" href="https://github.com/GregorioCavulla/YGO_ProxyForge/releases/latest"
+            target="_blank" rel="noopener noreferrer" class="toolbar-link toolbar-link-download"
+            data-i18n="downloadLocalBtn">Scarica Locale (Python)</a>
+          <a href="https://github.com/GregorioCavulla/YGO_ProxyForge/issues/new" target="_blank"
+            rel="noopener noreferrer" class="toolbar-link toolbar-link-bug" data-i18n="reportBugBtn">Segnala un Bug</a>
         </div>
         <span id="total-cards-badge" class="badge">0 carte</span>
+      </div>
+
+      <div id="large-deck-warning" class="large-deck-warning" role="alert" hidden>
+        <span aria-hidden="true">⚠️</span>
+        <span id="large-deck-warning-text"></span>
+        <a href="https://github.com/GregorioCavulla/YGO_ProxyForge/releases/latest" target="_blank"
+          rel="noopener noreferrer" class="large-deck-warning-link" data-i18n="largeDeckWarningLink">Scarica Release Locale</a>
       </div>
 
       <div id="preview-empty" class="preview-empty">
@@ -189,22 +179,15 @@
 
       <footer class="app-footer">
         <div class="footer-links">
-          <a
-            href="https://github.com/GregorioCavulla/YGO_ProxyForge"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-i18n="footerRepoLink"
-          >Repository GitHub (GregorioCavulla/YGO_ProxyForge)</a>
+          <a href="https://github.com/GregorioCavulla/YGO_ProxyForge" target="_blank" rel="noopener noreferrer"
+            data-i18n="footerRepoLink">Repository GitHub (GregorioCavulla/YGO_ProxyForge)</a>
           <span aria-hidden="true">·</span>
-          <a
-            href="https://github.com/GregorioCavulla/YGO_ProxyForge/issues"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-i18n="reportBugBtn"
-          >Segnala un Bug / Issue</a>
+          <a href="https://github.com/GregorioCavulla/YGO_ProxyForge/issues" target="_blank" rel="noopener noreferrer"
+            data-i18n="reportBugBtn">Segnala un Bug / Issue</a>
         </div>
         <p class="footer-disclaimer" data-i18n="footerDisclaimer">
-          Disclaimer: strumento fan-made gratuito per solo playtest amichevole. Non affiliato a Konami, Studio Dice o Shueisha. Le proxy generate non devono mai essere vendute né utilizzate in tornei ufficiali sanzionati.
+          Disclaimer: strumento fan-made gratuito per solo playtest amichevole. Non affiliato a Konami, Studio Dice o
+          Shueisha. Le proxy generate non devono mai essere vendute né utilizzate in tornei ufficiali sanzionati.
         </p>
       </footer>
     </main>
@@ -219,25 +202,16 @@
 
       <div class="form-group">
         <label for="errata-card-name" data-i18n="errataCardNameLabel">Nome carta</label>
-        <input
-          id="errata-card-name"
-          type="text"
-          required
-          data-i18n-placeholder="errataCardNamePlaceholder"
-          placeholder="es. Goyo Guardian o Guardiano Goyo"
-        />
+        <input id="errata-card-name" type="text" required data-i18n-placeholder="errataCardNamePlaceholder"
+          placeholder="es. Goyo Guardian o Guardiano Goyo" />
         <p id="errata-lookup-status" class="status-message status-info"></p>
       </div>
 
       <div class="form-grid-2">
         <div class="form-group">
           <label for="errata-card-passcode" data-i18n="errataPasscodeLabel">Passcode / ID</label>
-          <input
-            id="errata-card-passcode"
-            type="text"
-            data-i18n-placeholder="errataPasscodePlaceholder"
-            placeholder="Auto dal nome..."
-          />
+          <input id="errata-card-passcode" type="text" data-i18n-placeholder="errataPasscodePlaceholder"
+            placeholder="Auto dal nome..." />
         </div>
         <div class="form-group">
           <label for="errata-lang" data-i18n="errataLangLabel">Lingua testo</label>
@@ -253,13 +227,8 @@
 
       <div class="form-group">
         <label for="errata-card-desc" data-i18n="errataDescLabel">Testo effetto pre-errata</label>
-        <textarea
-          id="errata-card-desc"
-          rows="5"
-          required
-          data-i18n-placeholder="errataDescPlaceholder"
-          placeholder="Incolla il testo originale dell'era Edison..."
-        ></textarea>
+        <textarea id="errata-card-desc" rows="5" required data-i18n-placeholder="errataDescPlaceholder"
+          placeholder="Incolla il testo originale dell'era Edison..."></textarea>
       </div>
 
       <div class="btn-row">
@@ -273,5 +242,5 @@
     </form>
   </dialog>
 </body>
-</html>
 
+</html>
