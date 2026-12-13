@@ -10,7 +10,7 @@
 
 **Proxies prêts à imprimer pour le format Edison (2010 / Pré-Xyz) — 100% statique, multilingue, sans étape de build.**
 
-[![App en ligne](https://img.shields.io/badge/🚀_Ouvrir_l'App-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
+[![App en ligne](https://img.shields.io/badge/🚀_Ouvrir_l'App-GitHub_Pages-10b981?style=for-the-badge)](https://chrisleftwork.github.io/YGO_ProxyForge/)
 [![Télécharger Release](https://img.shields.io/badge/⬇️_Version_Locale-Releases-f59e0b?style=for-the-badge)](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest)
 [![Étoiles GitHub](https://img.shields.io/github/stars/GregorioCavulla/YGO_ProxyForge?style=for-the-badge&color=eab308)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
 ![Statique](https://img.shields.io/badge/100%25-HTML5_Statique_%2B_ES_Modules-3b82f6?style=for-the-badge)
@@ -25,7 +25,7 @@
 
 **YGO Edison Proxy Forge** génère des proxies de playtest nets à **350 DPI (`59 × 86 mm`)** directement dans votre navigateur — sans backend, sans compilation, et conçu autour d'un véritable moteur **multilingue**.
 
-👉 **[Lancer l'application sur GitHub Pages](https://gregoriocavulla.github.io/YGO_ProxyForge/)**
+👉 **[Lancer l'application sur GitHub Pages](https://chrisleftwork.github.io/YGO_ProxyForge/)**
 
 ---
 
@@ -67,7 +67,7 @@ Le générateur est construit autour du **format Edison** (car c'est le format a
 <div align="center">
 
 [![Étoile sur GitHub](https://img.shields.io/badge/⭐_Star_sur_GitHub-181717?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
-[![Ouvrir l'App](https://img.shields.io/badge/🚀_Ouvrir_l'App-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
+[![Ouvrir l'App](https://img.shields.io/badge/🚀_Ouvrir_l'App-GitHub_Pages-10b981?style=for-the-badge)](https://chrisleftwork.github.io/YGO_ProxyForge/)
 [![Signaler un Bug](https://img.shields.io/badge/🐛_Signaler_un_Bug-Issues-ef4444?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/issues)
 
 </div>

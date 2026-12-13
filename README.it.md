@@ -10,7 +10,7 @@
 
 **Proxy pronte per la stampa per il formato Edison (2010 / Pre-Xyz) — 100% statico, nativamente multilingua, zero build step.**
 
-[![App Live](https://img.shields.io/badge/🚀_Apri_l'App_Live-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
+[![App Live](https://img.shields.io/badge/🚀_Apri_l'App_Live-GitHub_Pages-10b981?style=for-the-badge)](https://chrisleftwork.github.io/YGO_ProxyForge/)
 [![Download Release](https://img.shields.io/badge/⬇️_Download_Versione_Locale-Releases-f59e0b?style=for-the-badge)](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest)
 [![Stelle GitHub](https://img.shields.io/github/stars/GregorioCavulla/YGO_ProxyForge?style=for-the-badge&color=eab308)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
 ![Static](https://img.shields.io/badge/100%25-Static_HTML5_%2B_ES_Modules-3b82f6?style=for-the-badge)
@@ -25,7 +25,7 @@
 
 Vuoi testare al tavolo mazzi Edison (*Alanera*, *Vayu Turbo*, *Frog Monarch*, *Quickdraw*) senza spendere una fortuna o impazzire con screenshot sfocati? **YGO Edison Proxy Forge** genera proxy da playtest a **350 DPI (`59 × 86 mm`)** direttamente nel browser — **senza backend, senza build step e con supporto multilingua completo**.
 
-👉 **[Apri subito la Web App su GitHub Pages](https://gregoriocavulla.github.io/YGO_ProxyForge/)**
+👉 **[Apri subito la Web App su GitHub Pages](https://chrisleftwork.github.io/YGO_ProxyForge/)**
 
 ---
 
@@ -74,7 +74,7 @@ Ora disegna anche carte **Xyz, Pendulum, Link, Abilità (Skill) e Divinità Egiz
 <div align="center">
 
 [![Lascia una Stella su GitHub](https://img.shields.io/badge/⭐_Lascia_una_Stella-GitHub-181717?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
-[![Apri l'App Live](https://img.shields.io/badge/🚀_Apri_l'App_Live-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
+[![Apri l'App Live](https://img.shields.io/badge/🚀_Apri_l'App_Live-GitHub_Pages-10b981?style=for-the-badge)](https://chrisleftwork.github.io/YGO_ProxyForge/)
 [![Segnala un Bug](https://img.shields.io/badge/🐛_Segnala_un_Bug-Issues-ef4444?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/issues)
 
 </div>

@@ -10,7 +10,7 @@
 
 **Druckfertige Yu-Gi-Oh! Edison-Format Proxies (2010 / Prä-Xyz) — 100 % statisch, mehrsprachig, ohne Build-Schritt.**
 
-[![Live App](https://img.shields.io/badge/🚀_Live_App_öffnen-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
+[![Live App](https://img.shields.io/badge/🚀_Live_App_öffnen-GitHub_Pages-10b981?style=for-the-badge)](https://chrisleftwork.github.io/YGO_ProxyForge/)
 [![Download Release](https://img.shields.io/badge/⬇️_Lokale_Version-Releases-f59e0b?style=for-the-badge)](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest)
 [![GitHub Stars](https://img.shields.io/github/stars/GregorioCavulla/YGO_ProxyForge?style=for-the-badge&color=eab308)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
 ![Statisch](https://img.shields.io/badge/100%25-Statisches_HTML5_%2B_ES_Modules-3b82f6?style=for-the-badge)
@@ -25,7 +25,7 @@
 
 **YGO Edison Proxy Forge** erstellt gestochen scharfe Playtest-Proxies mit **350 DPI (`59 × 86 mm`)** direkt im Browser — ganz ohne Backend und mit konsequenter **Mehrsprachigkeit**.
 
-👉 **[Web-App direkt auf GitHub Pages öffnen](https://gregoriocavulla.github.io/YGO_ProxyForge/)**
+👉 **[Web-App direkt auf GitHub Pages öffnen](https://chrisleftwork.github.io/YGO_ProxyForge/)**
 
 ---
 
@@ -67,7 +67,7 @@ Der Generator ist um das **Edison-Format** gebaut, da ich dieses Format selbst s
 <div align="center">
 
 [![Star auf GitHub](https://img.shields.io/badge/⭐_Star_auf_GitHub-181717?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
-[![Live App](https://img.shields.io/badge/🚀_Live_App_öffnen-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
+[![Live App](https://img.shields.io/badge/🚀_Live_App_öffnen-GitHub_Pages-10b981?style=for-the-badge)](https://chrisleftwork.github.io/YGO_ProxyForge/)
 [![Bug melden](https://img.shields.io/badge/🐛_Bug_melden-Issues-ef4444?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/issues)
 
 </div>

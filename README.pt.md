@@ -10,7 +10,7 @@
 
 **Proxies prontas para impressão no formato Edison (2010 / Pré-Xyz) — 100% estático, multilíngue, sem etapa de build.**
 
-[![App Online](https://img.shields.io/badge/🚀_Abrir_App_Online-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
+[![App Online](https://img.shields.io/badge/🚀_Abrir_App_Online-GitHub_Pages-10b981?style=for-the-badge)](https://chrisleftwork.github.io/YGO_ProxyForge/)
 [![Download Release](https://img.shields.io/badge/⬇️_Versão_Local-Releases-f59e0b?style=for-the-badge)](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest)
 [![Estrelas GitHub](https://img.shields.io/github/stars/GregorioCavulla/YGO_ProxyForge?style=for-the-badge&color=eab308)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
 ![Estático](https://img.shields.io/badge/100%25-HTML5_Estático_%2B_ES_Modules-3b82f6?style=for-the-badge)
@@ -25,7 +25,7 @@
 
 **YGO Edison Proxy Forge** gera proxies nítidas a **350 DPI (`59 × 86 mm`)** diretamente no navegador — sem backend e com suporte **multilíngue completo**.
 
-👉 **[Abrir a Web App no GitHub Pages](https://gregoriocavulla.github.io/YGO_ProxyForge/)**
+👉 **[Abrir a Web App no GitHub Pages](https://chrisleftwork.github.io/YGO_ProxyForge/)**
 
 ---
 
@@ -67,7 +67,7 @@ O gerador é construído em torno do **formato Edison** (porque é o formato que
 <div align="center">
 
 [![Estrela no GitHub](https://img.shields.io/badge/⭐_Star_no_GitHub-181717?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
-[![Abrir App](https://img.shields.io/badge/🚀_Abrir_App-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
+[![Abrir App](https://img.shields.io/badge/🚀_Abrir_App-GitHub_Pages-10b981?style=for-the-badge)](https://chrisleftwork.github.io/YGO_ProxyForge/)
 [![Reportar Bug](https://img.shields.io/badge/🐛_Reportar_Bug-Issues-ef4444?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge/issues)
 
 </div>

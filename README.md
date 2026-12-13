@@ -10,8 +10,8 @@
 
 **Print-ready Yu-Gi-Oh! proxies for Edison Format (2010 / Pre-Xyz), with support for modern formats — multilingual, runs in your browser or on your own computer.**
 
+[![Live App](https://img.shields.io/badge/🚀_Open_Live_App-GitHub_Pages-10b981?style=for-the-badge)](https://chrisleftwork.github.io/YGO_ProxyForge/)
 [![Download Release](https://img.shields.io/badge/⬇️_Download_Local_Version-Releases-f59e0b?style=for-the-badge)](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest)
-[![Original Web App](https://img.shields.io/badge/🚀_Original_Web_App-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
 [![Forked from](https://img.shields.io/badge/Forked_from-GregorioCavulla%2FYGO__ProxyForge-181717?style=for-the-badge&logo=github)](https://github.com/GregorioCavulla/YGO_ProxyForge)
 ![Multilingual](https://img.shields.io/badge/Multilingual-IT_%7C_EN_%7C_FR_%7C_DE_%7C_PT-22c55e?style=for-the-badge)
 ![License: MIT](https://img.shields.io/badge/Code_License-MIT-8b5cf6?style=for-the-badge)
@@ -26,7 +26,7 @@ Want to brew and playtest Edison Format decks (*Blackwing*, *Vayu Turbo*, *Frog 
 
 This repository is an **extended fork** of [YGO Edison Proxy Forge](https://github.com/GregorioCavulla/YGO_ProxyForge) by **Gregorio Cavulla**. His app is the foundation: the multilingual card engine, the canvas renderer, deck import, the PDF export and the local Python server are all his work. I'm [Chris](https://github.com/chrisleftwork), and this fork adds a lot on top of it, listed in **[What this fork adds](#-what-this-fork-adds)** just below. Everything the original does, this fork still does.
 
-> **Which version am I using?** The [original web app](https://gregoriocavulla.github.io/YGO_ProxyForge/) on GitHub Pages runs Gregorio's version, without the additions below. To use this fork, download it from **[Releases](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest)** or clone this repository (see **Fast Local Version** below).
+👉 **[Launch this fork's web app on GitHub Pages](https://chrisleftwork.github.io/YGO_ProxyForge/)**, or download the local version from **[Releases](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest)** for big decks (see **Fast Local Version** below). Gregorio's original app is still at [gregoriocavulla.github.io/YGO_ProxyForge](https://gregoriocavulla.github.io/YGO_ProxyForge/).
 
 ---
 
@@ -191,7 +191,7 @@ Found a problem with something this fork added (anything in [What this fork adds
 
 ## 💐 Credits
 
-- **[Gregorio Cavulla](https://github.com/GregorioCavulla)** — creator of [YGO Edison Proxy Forge](https://github.com/GregorioCavulla/YGO_ProxyForge), the app this fork is built on.
+- **[Gregorio Cavulla](https://github.com/GregorioCavulla)** — creator of [YGO Edison Proxy Forge](https://github.com/GregorioCavulla/YGO_ProxyForge), the app this fork is built on ([original web app](https://gregoriocavulla.github.io/YGO_ProxyForge/)).
 - **[lucasfrag](https://github.com/lucasfrag)** — creator of [yugioh-proxy](https://github.com/lucasfrag/yugioh-proxy), the inspiration for the import options, artwork choice, print settings, card backs, print preview and themes in this fork, and the source of the Master Duel, hieroglyph and anime backs and the theme palettes.
 - **[bigntazt](https://github.com/bigntazt)** — for measuring Leonardo Design Studio's page marks in [MTGProxyPrinter-Siser](https://github.com/bigntazt/MTGProxyPrinter-Siser).
 - **[Yugipedia](https://yugipedia.com)** — the official TCG, OCG and Korean card back images.
