@@ -1,0 +1,256 @@
+"""Server rendering in both asset modes (server/renderer.py, server/pdf_builder.py).
+
+    .venv/bin/python -m unittest discover -s tests/lossless -p 'test_server_*.py'
+"""
+from __future__ import annotations
+
+import hashlib
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest import mock
+
+from _support import (
+    BASELINE_REF,
+    REPO,
+    WATERMARK,
+    baseline_available,
+    extract_baseline,
+    fixture_models,
+    pdf_payloads,
+    replace_entry,
+    run_probe,
+    scratch_app,
+)
+from PIL import Image
+from reportlab import rl_config
+
+from server import config, renderer
+from server.config import AssetModeError, LosslessAssetsUnavailableError, lossless_asset_paths
+from server.pdf_builder import build_deck_pdf
+from server.renderer import render_card_image
+
+
+def _clear_caches():
+    renderer._load_frame.cache_clear()
+    renderer._load_rgba.cache_clear()
+    renderer._load_back.cache_clear()
+    renderer.get_effect_logo_image.cache_clear()
+
+
+def _digest(img: Image.Image) -> str:
+    return f"{img.mode}:{img.size}:{hashlib.sha256(img.tobytes()).hexdigest()}"
+
+
+def _with_mode(payload: dict, mode) -> dict:
+    return {**payload, "options": {**payload["options"], "assetMode": mode}}
+
+
+class DefaultMatchesBaselineTest(unittest.TestCase):
+    """With assetMode omitted the server makes exactly what the baseline commit made."""
+
+    @unittest.skipUnless(baseline_available(), f"baseline {BASELINE_REF} not in this clone")
+    def test_renders_and_pdfs_identical(self):
+        models = fixture_models()
+        jobs = {
+            "renders": [{"model": m, "watermark": WATERMARK, "mode": None} for m in models]
+            + [{"model": m, "watermark": {"mode": "diagonal", "text": "X"}, "mode": None} for m in models[:2]],
+            "pdfs": pdf_payloads(models),
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            base = run_probe(extract_baseline(Path(tmp) / "baseline"), jobs)
+        now = run_probe(REPO, jobs)
+        self.assertEqual(now, base)
+        # "standard" given explicitly is the same as omitted
+        explicit = run_probe(REPO, {
+            "renders": [dict(j, mode="standard") for j in jobs["renders"]],
+            "pdfs": [_with_mode(p, "standard") for p in jobs["pdfs"]] + [_with_mode(p, None) for p in jobs["pdfs"]],
+        })
+        self.assertEqual(explicit["renders"], base["renders"])
+        self.assertEqual(explicit["pdfs"], base["pdfs"] * 2)
+
+
+class LoadedPathsTest(unittest.TestCase):
+    """Which files each mode actually opens."""
+
+    def _opened(self, fn):
+        _clear_caches()
+        opened = []
+        real_open = Image.open
+
+        def spy(fp, *a, **k):
+            if isinstance(fp, (str, Path)):
+                opened.append(Path(fp).relative_to(config.ASSETS_DIR).as_posix())
+            return real_open(fp, *a, **k)
+
+        with mock.patch.object(Image, "open", spy):
+            fn()
+        _clear_caches()
+        return opened
+
+    def test_lossless_cards_open_masters_only(self):
+        models = fixture_models()
+        opened = self._opened(lambda: [render_card_image(m, WATERMARK, "lossless") for m in models])
+        eligible = [p for p in opened if p != "LogoDark.png"]
+        self.assertTrue(eligible)
+        self.assertEqual([p for p in eligible if not p.startswith("lossless ")], [])
+        self.assertLessEqual(set(eligible), set(lossless_asset_paths()))
+        # The Link donor frame for Rating 3, the Rank star, Dark Synchro star and both icons were loaded
+        for want in ("lossless frames/link frames/link-3/Card-link-TL-T-TR.webp",
+                     "lossless frames/link frames/link-2/Card-link-BL-BR.webp",
+                     "lossless icons/Rank1_Star.png", "lossless icons/DarkSynchro1_Star.png",
+                     "lossless icons/Level1_Star.png", "lossless icons/Quick-Play.webp",
+                     "lossless icons/Counter.webp", "lossless attributes/Divine_cn.webp",
+                     "lossless frames/Card-pendulum-effect.webp"):
+            self.assertIn(want, opened)
+        self.assertIn("LogoDark.png", opened, "the effect logo stays shared")
+
+    def test_standard_cards_open_no_masters(self):
+        models = fixture_models()
+        for mode in (None, "standard"):
+            args = (WATERMARK,) if mode is None else (WATERMARK, mode)
+            opened = self._opened(lambda: [render_card_image(m, *args) for m in models])
+            self.assertTrue(opened)
+            self.assertEqual([p for p in opened if p.startswith("lossless ")], [])
+
+    def test_backs(self):
+        payload = pdf_payloads(fixture_models()[:1])[0]  # Original YGO back
+        opened = self._opened(lambda: build_deck_pdf(_with_mode(payload, "lossless")))
+        self.assertIn("lossless backs/Back_card_yugioh_OG.webp", opened)
+        self.assertNotIn("backs/Back_card_yugioh_OG.webp", opened)
+        tcg = _with_mode({**payload, "options": {**payload["options"], "backMode": "tcg"}}, "lossless")
+        opened = self._opened(lambda: build_deck_pdf(tcg))
+        self.assertIn("backs/Back_card_yugioh_TCG.webp", opened, "a shared back keeps its file")
+        opened = self._opened(lambda: build_deck_pdf(payload))
+        self.assertIn("backs/Back_card_yugioh_OG.webp", opened)
+        self.assertEqual([p for p in opened if p.startswith("lossless ")], [])
+
+    def test_lossless_differs_and_keeps_size(self):
+        link = fixture_models()[3]
+        std, hifi = render_card_image(link, None, "standard"), render_card_image(link, None, "lossless")
+        self.assertEqual(std.size, (813, 1185))
+        self.assertEqual(hifi.size, (813, 1185))
+        self.assertNotEqual(_digest(std), _digest(hifi))
+
+    def test_unknown_mode(self):
+        with self.assertRaises(AssetModeError):
+            render_card_image(fixture_models()[0], None, "Hi-Fi")
+        payload = _with_mode(pdf_payloads(fixture_models()[:1])[0], "bogus")
+        with self.assertRaises(AssetModeError):
+            build_deck_pdf(payload)
+
+
+class ParallelIsolationTest(unittest.TestCase):
+    """Jobs in opposite modes at the same time each get their own mode's images."""
+
+    def test_render_threads(self):
+        models = fixture_models()
+        _clear_caches()
+        ref = {(i, mode): _digest(render_card_image(m, WATERMARK, mode))
+               for i, m in enumerate(models) for mode in ("standard", "lossless")}
+        jobs = [(i, ("standard", "lossless")[(i + k) % 2]) for k in range(4) for i in range(len(models))]
+        for cold in (True, False):
+            if cold:
+                _clear_caches()
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                got = list(pool.map(lambda j: _digest(render_card_image(models[j[0]], WATERMARK, j[1])), jobs))
+            self.assertEqual(got, [ref[j] for j in jobs], "cold" if cold else "warm")
+
+    def test_pdf_threads(self):
+        models = fixture_models()
+        payloads = pdf_payloads(models)[:2]
+        old = rl_config.invariant
+        rl_config.invariant = 1
+        try:
+            ref = {(i, mode): hashlib.sha256(build_deck_pdf(_with_mode(p, mode))).hexdigest()
+                   for i, p in enumerate(payloads) for mode in ("standard", "lossless")}
+            self.assertNotEqual(ref[(0, "standard")], ref[(0, "lossless")])
+            jobs = [(i, mode) for i in range(len(payloads)) for mode in ("lossless", "standard")] * 2
+            _clear_caches()
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                got = list(pool.map(
+                    lambda j: hashlib.sha256(build_deck_pdf(_with_mode(payloads[j[0]], j[1]))).hexdigest(), jobs))
+            self.assertEqual(got, [ref[j] for j in jobs])
+        finally:
+            rl_config.invariant = old
+
+
+class MissingPackTest(unittest.TestCase):
+    """A scratch assets tree of symlinks stands in for ASSETS_DIR; tracked files are never touched."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory()
+        cls.assets = scratch_app(Path(cls._tmp.name) / "app") / "assets"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
+    def setUp(self):
+        _clear_caches()
+        patches = [mock.patch.object(config, "ASSETS_DIR", self.assets),
+                   mock.patch.object(renderer, "ASSETS_DIR", self.assets)]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        self.addCleanup(_clear_caches)
+        self.payload = pdf_payloads(fixture_models()[:2])[0]
+
+    def _break(self, rel, data=None):
+        path = self.assets / rel
+        if data is None:
+            path.unlink()
+        else:
+            replace_entry(path, data)
+        self.addCleanup(self._restore, rel)
+
+    def _restore(self, rel):
+        from _support import restore_entry
+
+        restore_entry(self.assets, rel)
+
+    def test_complete_scratch_tree(self):
+        self.assertTrue(config.lossless_assets_available())
+        self.assertTrue(build_deck_pdf(_with_mode(self.payload, "lossless")).startswith(b"%PDF"))
+
+    def test_incomplete_pack_rejects_before_cache(self):
+        # Warm every cache in lossless mode, then take away a master the deck does not even use
+        build_deck_pdf(_with_mode(self.payload, "lossless"))
+        self._break("lossless frames/link frames/link-7/Card-link-TL-T-TR-L-R-BL-B.webp")
+        with self.assertRaises(LosslessAssetsUnavailableError):
+            build_deck_pdf(_with_mode(self.payload, "lossless"))
+        with self.assertRaises(LosslessAssetsUnavailableError):
+            renderer.checked_asset_mode("lossless")
+        # Lo-Fi is unaffected
+        self.assertTrue(build_deck_pdf(self.payload).startswith(b"%PDF"))
+        self.assertEqual(renderer.checked_asset_mode(None), "standard")
+
+    def test_each_missing_case(self):
+        for rel in ("lossless icons/Level1_Star.png", "lossless backs/Back_card_yugioh_OG.webp",
+                    "lossless attributes/Water_cn.webp"):
+            with self.subTest(rel=rel):
+                self._break(rel)
+                with self.assertRaises(LosslessAssetsUnavailableError):
+                    build_deck_pdf(_with_mode(self.payload, "lossless"))
+                self._restore(rel)
+
+    def test_master_that_fails_to_open(self):
+        # Present and not empty, so the pack check passes, but not an image: fails while rendering
+        self._break("lossless frames/Card-effect.webp", b"not an image")
+        self.assertTrue(config.lossless_assets_available())
+        with self.assertRaises(LosslessAssetsUnavailableError):
+            render_card_image(fixture_models()[0], None, "lossless")
+        with self.assertRaises(LosslessAssetsUnavailableError):
+            build_deck_pdf(_with_mode(self.payload, "lossless"))
+
+    def test_broken_standard_file_keeps_old_error(self):
+        self._break("frames/Card-effect.webp", b"not an image")
+        with self.assertRaises(Exception) as ctx:
+            render_card_image(fixture_models()[0], None)
+        self.assertNotIsInstance(ctx.exception, LosslessAssetsUnavailableError)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -26,7 +26,11 @@ from .config import (
     FRAME_FILES,
     ICON_FILES,
     LINK_ARROW_ORDER,
+    LosslessAssetsUnavailableError,
     link_frame_path,
+    lossless_assets_available,
+    normalize_asset_mode,
+    resolve_asset_path,
 )
 
 # Text colors per frame (title, passcode / bottom watermark, set code); others use dark text.
@@ -68,6 +72,29 @@ _HTTP_SESSION.headers.update({"User-Agent": "YGO-ProxyForge-Local/1.0"})
 
 def _asset_path(rel_path: str) -> Path:
     return ASSETS_DIR / rel_path
+
+
+def checked_asset_mode(mode: Any) -> str:
+    """The validated asset mode of a request (normalize_asset_mode). A "lossless" request first
+    checks the whole pack anew, before any cached image is used.
+
+    Raises AssetModeError for an unknown mode, LosslessAssetsUnavailableError if the pack is not complete."""
+    mode = normalize_asset_mode(mode)
+    if mode == "lossless" and not lossless_assets_available():
+        raise LosslessAssetsUnavailableError("The lossless asset pack is not complete.")
+    return mode
+
+
+def _load_in_mode(loader, rel: str, asset_mode: str):
+    """loader(path) for rel as resolved in asset_mode; loaders cache by that resolved path. A lossless
+    master that fails to open raises LosslessAssetsUnavailableError instead of whatever it raised."""
+    resolved = resolve_asset_path(rel, asset_mode)
+    if resolved == rel:
+        return loader(rel)
+    try:
+        return loader(resolved)
+    except Exception as exc:
+        raise LosslessAssetsUnavailableError(f"Could not open the lossless asset {resolved!r}: {exc}") from exc
 
 
 @lru_cache(maxsize=32)
@@ -167,14 +194,14 @@ def _ensure_frame_transparency(img: Image.Image) -> Image.Image:
     return rgba
 
 
-def get_frame_image(frame_type: str, link_arrows=None) -> Image.Image:
+def get_frame_image(frame_type: str, link_arrows=None, asset_mode: str = "standard") -> Image.Image:
     rel = FRAME_FILES.get(frame_type, FRAME_FILES["effect"])
     if frame_type == "link":
         rel = link_frame_path(link_arrows) or FRAME_FILES["effect"]
-    return _load_frame(rel)
+    return _load_in_mode(_load_frame, rel, asset_mode)
 
 
-def _paste_link_rating(canvas: Image.Image, model: dict[str, Any]) -> None:
+def _paste_link_rating(canvas: Image.Image, model: dict[str, Any], asset_mode: str = "standard") -> None:
     """A Link Rating other than the number of lit arrows (the rating the frame prints): the digit
     is part of the frame art, so the digit box is copied from a frame that prints that rating."""
     lit = set(model.get("linkArrows") or ())
@@ -185,7 +212,7 @@ def _paste_link_rating(canvas: Image.Image, model: dict[str, Any]) -> None:
         return
     if arrow_count == 0 or rating == arrow_count or not 1 <= rating <= len(LINK_ARROW_ORDER):
         return
-    donor = _load_frame(link_frame_path(LINK_ARROW_ORDER[:rating]))
+    donor = _load_in_mode(_load_frame, link_frame_path(LINK_ARROW_ORDER[:rating]), asset_mode)
     x, y, w, h = _LINK_RATING_BOX
     patch = donor.crop((x, y, x + w, y + h))
     canvas.paste(patch, (x, y), patch)
@@ -193,27 +220,31 @@ def _paste_link_rating(canvas: Image.Image, model: dict[str, Any]) -> None:
 
 @lru_cache(maxsize=64)
 def _load_frame(rel: str) -> Image.Image:
+    """The frame at the resolved path rel, at card size with its artwork window cleared."""
     with Image.open(_asset_path(rel)) as im:
         resized = im.convert("RGBA").resize((CARD_WIDTH, CARD_HEIGHT), Image.Resampling.LANCZOS)
         return _ensure_frame_transparency(resized)
 
 
-@lru_cache(maxsize=16)
-def get_attribute_image(attr: str) -> Image.Image | None:
+@lru_cache(maxsize=48)
+def _load_rgba(rel: str) -> Image.Image:
+    """The attribute or icon at the resolved path rel."""
+    with Image.open(_asset_path(rel)) as im:
+        return im.convert("RGBA")
+
+
+def get_attribute_image(attr: str, asset_mode: str = "standard") -> Image.Image | None:
     rel = ATTRIBUTE_FILES.get((attr or "").upper())
     if not rel:
         return None
-    with Image.open(_asset_path(rel)) as im:
-        return im.convert("RGBA")
+    return _load_in_mode(_load_rgba, rel, asset_mode)
 
 
-@lru_cache(maxsize=16)
-def get_icon_image(icon_key: str) -> Image.Image | None:
+def get_icon_image(icon_key: str, asset_mode: str = "standard") -> Image.Image | None:
     rel = ICON_FILES.get((icon_key or "").lower())
     if not rel:
         return None
-    with Image.open(_asset_path(rel)) as im:
-        return im.convert("RGBA")
+    return _load_in_mode(_load_rgba, rel, asset_mode)
 
 
 @lru_cache(maxsize=4)
@@ -225,11 +256,16 @@ def get_effect_logo_image() -> Image.Image | None:
         return im.convert("RGBA")
 
 
-@lru_cache(maxsize=4)
-def get_back_image(back_mode: str) -> Image.Image | None:
+def get_back_image(back_mode: str, asset_mode: str = "standard") -> Image.Image | None:
     rel = BACK_FILES.get(back_mode)
     if not rel:
         return None
+    return _load_in_mode(_load_back, rel, asset_mode)
+
+
+@lru_cache(maxsize=4)
+def _load_back(rel: str) -> Image.Image:
+    """The back at the resolved path rel, at card size."""
     with Image.open(_asset_path(rel)) as im:
         return im.convert("RGB").resize((CARD_WIDTH, CARD_HEIGHT), Image.Resampling.LANCZOS)
 
@@ -698,8 +734,15 @@ def _draw_spell_trap_header(canvas: Image.Image, draw: ImageDraw.ImageDraw, head
     draw.text((x, y), "]", font=font, fill="#111111", anchor="ls")
 
 
-def render_card_image(model: dict[str, Any], watermark: dict[str, Any] | None = None) -> Image.Image:
-    """Renders a CardRenderModel dict into an 813x1185 RGBA Pillow Image."""
+def render_card_image(
+    model: dict[str, Any], watermark: dict[str, Any] | None = None, asset_mode: str = "standard"
+) -> Image.Image:
+    """Renders a CardRenderModel dict into an 813x1185 RGBA Pillow Image. asset_mode picks the frame,
+    attribute and icon files (resolve_asset_path); it does not change the text layout.
+
+    Raises AssetModeError for an unknown asset_mode, LosslessAssetsUnavailableError if a lossless
+    master fails to open."""
+    asset_mode = normalize_asset_mode(asset_mode)
     watermark = watermark or {}
     frame_type = model.get("frameType", "effect")
     category = model.get("cardCategory")
@@ -719,13 +762,13 @@ def render_card_image(model: dict[str, Any], watermark: dict[str, Any] | None = 
         )
 
     # 2. Frame layer
-    frame_img = get_frame_image(frame_type, model.get("linkArrows"))
+    frame_img = get_frame_image(frame_type, model.get("linkArrows"), asset_mode)
     canvas.paste(frame_img, (0, 0), frame_img)
     if frame_type == "link":
-        _paste_link_rating(canvas, model)
+        _paste_link_rating(canvas, model, asset_mode)
 
     # 3. Attribute & Level / Spell-Trap icons
-    attr_img = get_attribute_image(model.get("attribute", ""))
+    attr_img = get_attribute_image(model.get("attribute", ""), asset_mode)
     if attr_img is not None:
         attr_resized = attr_img.resize((ATTR_SIZE, ATTR_SIZE), Image.Resampling.LANCZOS)
         canvas.paste(attr_resized, (ATTR_X, ATTR_Y), attr_resized)
@@ -739,7 +782,9 @@ def render_card_image(model: dict[str, Any], watermark: dict[str, Any] | None = 
     if is_monster:
         level = int(model.get("level") or 0)
         is_rank = model.get("levelStyle") == "rank"
-        star_img = get_icon_image("dark-synchro" if frame_type == "dark-synchro" else "rank" if is_rank else "level")
+        star_img = get_icon_image(
+            "dark-synchro" if frame_type == "dark-synchro" else "rank" if is_rank else "level", asset_mode
+        )
         from_left = is_rank or model.get("levelSide") == "left"
         if star_img is not None and level > 0:
             star_resized = star_img.resize((46, 46), Image.Resampling.LANCZOS)
@@ -753,7 +798,7 @@ def render_card_image(model: dict[str, Any], watermark: dict[str, Any] | None = 
     else:
         header_text = model.get("typeLine") or model.get("spellTrapHeader") or ""
         icon_key = model.get("spellTrapIcon")
-        icon_img = get_icon_image(icon_key) if icon_key else None
+        icon_img = get_icon_image(icon_key, asset_mode) if icon_key else None
         # Empty words keep the brackets around a chosen icon; with no icon either, nothing prints
         _draw_spell_trap_header(canvas, draw, header_text, icon_img)
 

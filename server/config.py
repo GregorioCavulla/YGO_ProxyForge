@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 import os
+import stat
 import sys
+from functools import lru_cache
+from itertools import combinations
 from pathlib import Path
+from typing import Any
 
 if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
     ROOT_DIR = Path(sys._MEIPASS)
@@ -115,6 +119,71 @@ FONT_FILES = {
     "pendulum_scale": "fonts/Pendulum-Scale-text_MatrixBoldSmallCaps.ttf",
     "attribute": "fonts/Attribute-text-StoneSerifITCProBold.OTF",
 }
+
+# Asset modes: "standard" is the lossy set above (Lo-Fi), "lossless" the optional masters (Hi-Fi)
+ASSET_MODES = ("standard", "lossless")
+# Folders whose files have a lossless master, plus the one back that has one (resolveAssetPath in js/assets.js)
+_LOSSLESS_DIRS = ("frames/", "attributes/", "icons/")
+LOSSLESS_ASSETS_UNAVAILABLE = "lossless_assets_unavailable"
+
+
+class AssetModeError(ValueError):
+    """An assetMode value other than those in ASSET_MODES (or none)."""
+
+
+class LosslessAssetsUnavailableError(RuntimeError):
+    """A lossless request found the pack incomplete, or a master failed to open while rendering."""
+
+    code = LOSSLESS_ASSETS_UNAVAILABLE
+
+
+def normalize_asset_mode(mode: Any) -> str:
+    """The asset mode a request asked for: None means "standard"; anything not in ASSET_MODES raises
+    AssetModeError (normalizeAssetMode in js/assets.js)."""
+    if mode is None:
+        return "standard"
+    if isinstance(mode, str) and mode in ASSET_MODES:
+        return mode
+    raise AssetModeError(f"Unknown assetMode {mode!r}; expected one of {', '.join(ASSET_MODES)}.")
+
+
+def resolve_asset_path(rel: str, mode: Any = "standard") -> str:
+    """The relative asset path to load in this mode. In "lossless" mode a frame, attribute or icon,
+    or the Original YGO back, gets "lossless " before its first folder; every other path, and every
+    path in "standard" mode, is returned unchanged (resolveAssetPath in js/assets.js)."""
+    if normalize_asset_mode(mode) == "lossless" and (rel.startswith(_LOSSLESS_DIRS) or rel == BACK_FILES["og"]):
+        return f"lossless {rel}"
+    return rel
+
+
+@lru_cache(maxsize=1)
+def lossless_asset_paths() -> tuple[str, ...]:
+    """Every lossless master the maps above can ask for, relative to ASSETS_DIR: the frames, a Link
+    frame for each nonempty set of Link Arrows, the attributes, the icons and the Original YGO back
+    (losslessAssetPaths in js/assets.js)."""
+    rels = list(FRAME_FILES.values())
+    for n in range(1, len(LINK_ARROW_ORDER) + 1):
+        rels.extend(link_frame_path(codes) for codes in combinations(LINK_ARROW_ORDER, n))
+    rels.extend(ATTRIBUTE_FILES.values())
+    rels.extend(ICON_FILES.values())
+    rels.append(BACK_FILES["og"])
+    return tuple(dict.fromkeys(resolve_asset_path(rel, "lossless") for rel in rels))
+
+
+def lossless_assets_available(assets_dir: Path | None = None) -> bool:
+    """Whether every lossless master is installed: each path of lossless_asset_paths() under
+    assets_dir (ASSETS_DIR by default) is a regular file that is not empty. Checked anew on every
+    call; a missing path or any filesystem error gives False."""
+    root = ASSETS_DIR if assets_dir is None else Path(assets_dir)
+    try:
+        for rel in lossless_asset_paths():
+            st = os.stat(root / rel)
+            if not stat.S_ISREG(st.st_mode) or st.st_size <= 0:
+                return False
+    except OSError:
+        return False
+    return True
+
 
 # System fonts for characters the card fonts lack (such as ★ and ☆ in names), tried in order
 # like the browser's own font fallback; files that are not there are skipped. Georgia comes

@@ -20,7 +20,7 @@ from .config import (
     REGISTRATION_MARGIN_MM,
     SAFETY_MARGIN_MM,
 )
-from .renderer import apply_bleed, decode_data_url_image, get_back_image, render_card_image
+from .renderer import apply_bleed, checked_asset_mode, decode_data_url_image, get_back_image, render_card_image
 
 # Same table as PAPER_SIZES_MM in js/pdf.js
 PAPER_SIZES_MM = {
@@ -133,10 +133,16 @@ def compute_layout(
 
 
 def build_deck_pdf(payload: dict[str, Any]) -> bytes:
+    """The PDF of the deck in payload. options.assetMode picks the card images for every front and the
+    back (resolve_asset_path); it is checked before anything is rendered.
+
+    Raises ValueError for a payload it cannot use (AssetModeError for an unknown assetMode) and
+    LosslessAssetsUnavailableError when a lossless export cannot use the whole pack."""
     items = payload.get("items") or []
     options = payload.get("options") or {}
     if not items:
         raise ValueError("No cards provided for PDF generation.")
+    asset_mode = checked_asset_mode(options.get("assetMode"))
 
     fmt = options.get("format", "a4")
     page_w_mm, page_h_mm = PAPER_SIZES_MM.get(fmt, PAPER_SIZES_MM["a4"])
@@ -172,7 +178,7 @@ def build_deck_pdf(payload: dict[str, Any]) -> bytes:
     # Render unique cards in parallel
     def _render_one(item: dict[str, Any]) -> ImageReader:
         model = item.get("model") or {}
-        return _to_print_reader(render_card_image(model, watermark))
+        return _to_print_reader(render_card_image(model, watermark, asset_mode))
 
     with ThreadPoolExecutor(max_workers=6) as pool:
         front_readers = list(pool.map(_render_one, items))
@@ -180,7 +186,7 @@ def build_deck_pdf(payload: dict[str, Any]) -> bytes:
     # Optional back image
     back_reader: ImageReader | None = None
     if back_mode in BACK_FILES:
-        back_img = get_back_image(back_mode)
+        back_img = get_back_image(back_mode, asset_mode)
         if back_img is not None:
             back_reader = _to_print_reader(back_img)
     elif back_mode == "custom" and custom_back_data_url:
