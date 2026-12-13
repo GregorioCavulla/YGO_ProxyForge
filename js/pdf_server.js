@@ -4,21 +4,33 @@
  * and sends deck models to POST /api/export-pdf for fast multi-threaded PDF export.
  */
 
-export async function detectPythonBackend() {
+import { normalizeAssetMode } from './assets.js';
+
+/**
+ * What the local server offers, from its health answer (read with no-store, so a server restarted
+ * since, or a pack installed or removed since, is seen on the next page load).
+ * @returns {Promise<{ python: boolean, losslessAssets: boolean }>} python: the page is served by the
+ *   local FastAPI backend; losslessAssets: that backend has the whole lossless pack (an older server
+ *   without the field has not)
+ */
+export async function detectLocalBackend() {
+  const none = { python: false, losslessAssets: false };
   const host = window.location.hostname;
   if (host !== '127.0.0.1' && host !== 'localhost') {
-    return false;
+    return none;
   }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 1200);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1200);
-    const resp = await fetch('/api/health', { signal: controller.signal });
-    clearTimeout(timer);
-    if (!resp.ok) return false;
+    const resp = await fetch('/api/health', { signal: controller.signal, cache: 'no-store' });
+    if (!resp.ok) return none;
     const data = await resp.json();
-    return data?.status === 'ok' && data?.engine === 'python-pillow-reportlab';
+    const python = data?.status === 'ok' && data?.engine === 'python-pillow-reportlab';
+    return { python, losslessAssets: python && data?.losslessAssets === true };
   } catch {
-    return false;
+    return none;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -47,7 +59,175 @@ function imageElementToDataUrl(img) {
   return canvas.toDataURL('image/png');
 }
 
+/**
+ * The server revision this app needs (see health in server/main.py): 2 answers /api/measure-text
+ * with omitted counts. A server without "api" in its health answer is revision 1.
+ */
+export const SERVER_API = 2;
+
+/** How long Export PDF waits for the server's text fit check (see measureTextViaPythonServer). */
+export const TEXT_MEASURE_WAIT_MS = 30000;
+
+/**
+ * The server could not check how the card text fits: it failed, answered with results that are
+ * not complete, or did not answer within TEXT_MEASURE_WAIT_MS. A PDF made by the server is not
+ * made without that check (the browser's fonts wrap slightly differently from the server's).
+ */
+export class TextFitCheckError extends Error {
+  constructor(message, options) {
+    super(message, options);
+    this.name = 'TextFitCheckError';
+  }
+}
+
+/**
+ * The text fit check failed because the local server is older than this app (SERVER_API): it was
+ * started before the app's files were updated, and only a restart of the server mends it.
+ */
+export class ServerOutdatedError extends TextFitCheckError {
+  constructor(message, options) {
+    super(message, options);
+    this.name = 'ServerOutdatedError';
+  }
+}
+
+/** The code of the server's 409 answer when a lossless export cannot use the whole lossless pack. */
+const LOSSLESS_ASSETS_UNAVAILABLE = 'lossless_assets_unavailable';
+
+/**
+ * The server did not make the PDF because the lossless files are unavailable: the pack is not
+ * complete, or a master failed to open while rendering. Nothing was downloaded.
+ */
+export class LosslessAssetsUnavailableError extends Error {
+  constructor(message, options) {
+    super(message, options);
+    this.name = 'LosslessAssetsUnavailableError';
+  }
+}
+
+/** The 409 detail of an error answer's text, if it is the lossless pack code; otherwise null. */
+function losslessUnavailableDetail(status, text) {
+  if (status !== 409) return null;
+  try {
+    const detail = JSON.parse(text)?.detail;
+    return detail?.code === LOSSLESS_ASSETS_UNAVAILABLE ? detail : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The server's revision as its health answer gives it (1 if it has none), or null if it does not answer. */
+async function serverApi() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 1200);
+  try {
+    const resp = await fetch('/api/health', { signal: controller.signal, cache: 'no-store' });
+    if (!resp.ok) return null;
+    const api = (await resp.json())?.api;
+    return Number.isInteger(api) ? api : 1;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const isCount = (n) => Number.isInteger(n) && n >= 0;
+
+/**
+ * The results of /api/measure-text, if they hold one row for each box `expected` names, card by
+ * card, each with whole numbers of lines, of lost lines (no more lost than there are lines) and of
+ * characters on those (omitted, none when no line is lost).
+ * @throws {TextFitCheckError} for anything else: a missing, extra, repeated or unknown box, a
+ *   missing or extra card, or a row that is not a count
+ */
+function checkedMeasureResults(data, expected) {
+  const fail = (why) => {
+    throw new TextFitCheckError(`Server text measure answer is not complete: ${why}`);
+  };
+  const results = data?.results;
+  if (!Array.isArray(results)) fail('no results');
+  if (results.length !== expected.length) fail(`${results.length} cards for ${expected.length}`);
+  return results.map((rows, i) => {
+    if (!Array.isArray(rows)) fail(`card ${i} has no boxes`);
+    const want = new Set(expected[i]);
+    const byKey = new Map();
+    for (const row of rows) {
+      const key = row?.key;
+      if (typeof key !== 'string' || !want.has(key)) fail(`card ${i} has an unknown box ${JSON.stringify(key)}`);
+      if (byKey.has(key)) fail(`card ${i} has box ${key} twice`);
+      if (
+        !isCount(row.lines) ||
+        !isCount(row.lost) ||
+        row.lost > row.lines ||
+        !isCount(row.omitted) ||
+        (row.lost === 0 && row.omitted > 0)
+      ) {
+        const counts = { lines: row.lines, lost: row.lost, omitted: row.omitted };
+        fail(`card ${i} box ${key} has ${JSON.stringify(counts)}`);
+      }
+      byKey.set(key, row);
+    }
+    for (const key of want) if (!byKey.has(key)) fail(`card ${i} has no box ${key}`);
+    return byKey;
+  });
+}
+
+/**
+ * How the local server prints the text boxes of each model (see measure_card_text in
+ * server/renderer.py): its fonts wrap slightly differently from the browser's. Waits
+ * TEXT_MEASURE_WAIT_MS at most, for the answer and for all of its body; a later answer is dropped.
+ * @param {object[]} models CardRenderModels
+ * @param {string[][]} expected the keys of the boxes of each model (see measureCardText)
+ * @returns {Promise<Map<string, { key: string, size: number, tight: boolean, lines: number,
+ *   lost: number, omitted: number }>[]>} each model's boxes by key
+ * @throws {TextFitCheckError} if the server fails, does not answer in time or answers with
+ *   results that are not complete (see checkedMeasureResults): a ServerOutdatedError if the
+ *   server is older than SERVER_API, whatever the failure
+ */
+export async function measureTextViaPythonServer(models, expected) {
+  try {
+    return await measureText(models, expected);
+  } catch (err) {
+    const api = await serverApi();
+    if (api !== null && api < SERVER_API) {
+      throw new ServerOutdatedError(`Local server is revision ${api}, the app needs ${SERVER_API}: ${err.message}`, {
+        cause: err,
+      });
+    }
+    throw err;
+  }
+}
+
+async function measureText(models, expected) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TEXT_MEASURE_WAIT_MS);
+  try {
+    const resp = await fetch('/api/measure-text', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ models }),
+      signal: controller.signal,
+    });
+    if (!resp.ok) throw new TextFitCheckError(`Server text measure error (${resp.status})`);
+    return checkedMeasureResults(await resp.json(), expected);
+  } catch (err) {
+    if (err instanceof TextFitCheckError) throw err;
+    const why = controller.signal.aborted ? `no answer in ${TEXT_MEASURE_WAIT_MS / 1000} s` : err.message;
+    throw new TextFitCheckError(`Server text measure failed: ${why}`, { cause: err });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Has the local server make the deck's PDF and downloads it. options.assetMode ('standard' when
+ * missing) picks the card images on the server.
+ * @throws {LosslessAssetsUnavailableError} if the server could not use the lossless files
+ * @throws {TypeError} if assetMode is neither 'standard' nor 'lossless': nothing is converted or sent
+ */
 export async function exportDeckViaPythonServer(deckItems, options) {
+  const assetMode = normalizeAssetMode(options.assetMode);
   const itemsPayload = await Promise.all(
     deckItems.map(async (item) => {
       const model = { ...(item.model || {}) };
@@ -75,17 +255,25 @@ export async function exportDeckViaPythonServer(deckItems, options) {
         format: options.format,
         scale: options.scale,
         gap: options.gap,
+        safetyMargin: options.safetyMargin,
+        cutBorder: options.cutBorder,
         cropMarks: options.cropMarks,
         bleed: options.bleed,
+        registrationMarks: options.registrationMarks,
         backMode: options.backMode,
         customBackDataUrl,
         watermark: options.watermark,
+        assetMode,
       },
     }),
   });
 
   if (!resp.ok) {
     const errText = await resp.text();
+    const lossless = losslessUnavailableDetail(resp.status, errText);
+    if (lossless) {
+      throw new LosslessAssetsUnavailableError(`Server PDF error (409): ${lossless.message || lossless.code}`);
+    }
     throw new Error(`Server PDF error (${resp.status}): ${errText}`);
   }
 

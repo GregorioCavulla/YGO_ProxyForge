@@ -9,9 +9,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 
-from .config import CLIENT_DIR
+from .config import CLIENT_DIR, AssetModeError, LosslessAssetsUnavailableError, lossless_assets_available
 from .pdf_builder import build_deck_pdf
-from .renderer import render_card_image
+from .renderer import checked_asset_mode, measure_card_text, render_card_image
 
 app = FastAPI(title="YGO ProxyForge Local", version="0.1.0")
 
@@ -24,8 +24,24 @@ app.add_middleware(
 
 
 @app.get("/api/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "engine": "python-pillow-reportlab"}
+def health() -> dict[str, Any]:
+    """api counts the server's revisions that the app depends on (SERVER_API in
+    js/pdf_server.js): raise both together when the app needs a route or a field of an answer that
+    an older server lacks, so that a server started before an update is told apart.
+
+    losslessAssets says whether the whole optional lossless pack is installed under ASSETS_DIR,
+    checked anew on every call; a server without it offers the standard images only."""
+    return {
+        "status": "ok",
+        "engine": "python-pillow-reportlab",
+        "api": 2,
+        "losslessAssets": lossless_assets_available(),
+    }
+
+
+def _lossless_unavailable(exc: LosslessAssetsUnavailableError) -> HTTPException:
+    """409 for a lossless request that cannot use the whole pack: no image or PDF is sent."""
+    return HTTPException(status_code=409, detail={"code": exc.code, "message": str(exc)})
 
 
 @app.post("/api/render-card")
@@ -34,16 +50,34 @@ def api_render_card(payload: dict[str, Any]) -> Response:
     if not isinstance(model, dict):
         raise HTTPException(status_code=400, detail="Missing 'model' object.")
     watermark = payload.get("watermark") or {}
-    img = render_card_image(model, watermark)
+    try:
+        asset_mode = checked_asset_mode(payload.get("assetMode"))
+        img = render_card_image(model, watermark, asset_mode)
+    except AssetModeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except LosslessAssetsUnavailableError as exc:
+        raise _lossless_unavailable(exc) from exc
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return Response(content=buf.getvalue(), media_type="image/png")
+
+
+@app.post("/api/measure-text")
+def api_measure_text(payload: dict[str, Any]) -> dict[str, Any]:
+    """How the text boxes of each model print with the server's fonts (measure_card_text), so the
+    app checks a PDF made here against this renderer's wrapping rather than the browser's."""
+    models = payload.get("models")
+    if not isinstance(models, list) or not all(isinstance(m, dict) for m in models):
+        raise HTTPException(status_code=400, detail="Missing 'models' list.")
+    return {"results": [measure_card_text(m) for m in models]}
 
 
 @app.post("/api/export-pdf")
 def api_export_pdf(payload: dict[str, Any]) -> Response:
     try:
         pdf_bytes = build_deck_pdf(payload)
+    except LosslessAssetsUnavailableError as exc:
+        raise _lossless_unavailable(exc) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
