@@ -3,7 +3,7 @@
  * its mirrored back sheet. Cards are drawn from their tiles at their trim size, without the bleed.
  */
 
-import { BACK_FILES, getBackImage } from './assets.js';
+import { BACK_FILES, LosslessAssetError, getBackImage } from './assets.js';
 import { t } from './i18n.js';
 import { CUT_BORDER_COLOR, computeLayout, registrationMarkRects } from './pdf.js';
 
@@ -12,9 +12,16 @@ const SHEET_WIDTH_PX = 1000;
 
 const dom = {};
 let state = null;
+// { tileShowsMode(item, assetMode), onLosslessError(err, assetMode) } (see initPrintPreview)
+let host = null;
 let showing = false;
+// Counts the times the view changes: sheets asked for before leaving the print preview are left
+// behind, even once it shows again
+let views = 0;
 let frame = 0;
 let drawId = 0;
+// The card images (Lo-Fi or Hi-Fi) the sheets in the page were drawn in, null before the first
+let sheetsMode = null;
 
 /**
  * The same corner marks as drawCropMarks in pdf.js, on a canvas scaled to millimetres.
@@ -91,15 +98,41 @@ function drawSheet(figure, caption, layout, sources, isBack) {
   });
 }
 
+/**
+ * Draws the sheets in the card images (Lo-Fi or Hi-Fi) chosen when it starts. Until every tile and
+ * the back show them, the sheets drawn last stay: each tile drawn asks for a redraw (see
+ * refreshPrintPreview), and the one after the last tile draws them all.
+ */
 async function drawSheets() {
   const id = ++drawId;
+  const view = views;
+  const assetMode = state.assetMode;
+  // A later redraw has started, or the images have been switched since: newer work draws them
+  const isStale = () => id !== drawId || assetMode !== state.assetMode;
   const { mode, customImage } = state.back;
+  // Whether these sheets are still asked for once the back is there: not left behind by leaving
+  // the print preview, picking another back or a later drawing, even before the drawing that
+  // replaces them has started
+  const asked = () => showing && view === views && !isStale() && state.back.mode === mode;
   let back = mode === 'custom' ? customImage : null;
   if (Object.hasOwn(BACK_FILES, mode)) {
-    back = await getBackImage(mode);
-    // A later redraw has started: it draws the newer state
-    if (id !== drawId) return;
+    try {
+      back = await getBackImage(mode, assetMode);
+    } catch (err) {
+      if (!(err instanceof LosslessAssetError)) throw err;
+      // The sheets stay as they are. Only sheets still asked for switch to Lo-Fi, which draws
+      // them again
+      if (asked()) host?.onLosslessError?.(err, assetMode);
+      return;
+    }
+    // The sheets stay as they are until the drawing that replaces them
+    if (!asked()) return;
   }
+  // While the sheets change to other card images, a tile not drawn yet is waited for too: they
+  // change in one go, once every card and the back are there in those images
+  const changing = sheetsMode !== null && sheetsMode !== assetMode;
+  if (host && !state.deck.every((item) => host.tileShowsMode(item, assetMode, changing))) return;
+  sheetsMode = assetMode;
 
   const layout = computeLayout(state.pdf);
   const perSheet = layout.cols * layout.rows;
@@ -145,15 +178,22 @@ export function refreshPrintPreview() {
 }
 
 /**
- * @param {object} appState The app's state: reads deck, pdf, back and lang when drawing
+ * @param {object} appState The app's state: reads deck, pdf, back, lang and assetMode when drawing
+ * @param {{ tileShowsMode: (item: object, assetMode: string, changing: boolean) => boolean,
+ *   onLosslessError: (err: Error, assetMode: string) => void }} [options] tileShowsMode: whether a
+ *   tile can be drawn on a sheet in that mode yet, `changing` while the sheets shown are in the
+ *   other mode; onLosslessError: the back's lossless file failed for sheets still asked for
  */
-export function initPrintPreview(appState) {
+export function initPrintPreview(appState, options = null) {
   state = appState;
+  host = options;
   dom.grid = document.getElementById('preview-grid');
   dom.sheets = document.getElementById('print-preview');
 
   document.getElementById('view-switch').addEventListener('change', (e) => {
-    showing = e.target.value === 'print';
+    const next = e.target.value === 'print';
+    if (next !== showing) views++;
+    showing = next;
     dom.grid.hidden = showing;
     dom.sheets.hidden = !showing;
     refreshPrintPreview();

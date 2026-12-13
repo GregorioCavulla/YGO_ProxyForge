@@ -4,21 +4,33 @@
  * and sends deck models to POST /api/export-pdf for fast multi-threaded PDF export.
  */
 
-export async function detectPythonBackend() {
+import { normalizeAssetMode } from './assets.js';
+
+/**
+ * What the local server offers, from its health answer (read with no-store, so a server restarted
+ * since, or a pack installed or removed since, is seen on the next page load).
+ * @returns {Promise<{ python: boolean, losslessAssets: boolean }>} python: the page is served by the
+ *   local FastAPI backend; losslessAssets: that backend has the whole lossless pack (an older server
+ *   without the field has not)
+ */
+export async function detectLocalBackend() {
+  const none = { python: false, losslessAssets: false };
   const host = window.location.hostname;
   if (host !== '127.0.0.1' && host !== 'localhost') {
-    return false;
+    return none;
   }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 1200);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1200);
-    const resp = await fetch('/api/health', { signal: controller.signal });
-    clearTimeout(timer);
-    if (!resp.ok) return false;
+    const resp = await fetch('/api/health', { signal: controller.signal, cache: 'no-store' });
+    if (!resp.ok) return none;
     const data = await resp.json();
-    return data?.status === 'ok' && data?.engine === 'python-pillow-reportlab';
+    const python = data?.status === 'ok' && data?.engine === 'python-pillow-reportlab';
+    return { python, losslessAssets: python && data?.losslessAssets === true };
   } catch {
-    return false;
+    return none;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -76,6 +88,31 @@ export class ServerOutdatedError extends TextFitCheckError {
   constructor(message, options) {
     super(message, options);
     this.name = 'ServerOutdatedError';
+  }
+}
+
+/** The code of the server's 409 answer when a lossless export cannot use the whole lossless pack. */
+const LOSSLESS_ASSETS_UNAVAILABLE = 'lossless_assets_unavailable';
+
+/**
+ * The server did not make the PDF because the lossless files are unavailable: the pack is not
+ * complete, or a master failed to open while rendering. Nothing was downloaded.
+ */
+export class LosslessAssetsUnavailableError extends Error {
+  constructor(message, options) {
+    super(message, options);
+    this.name = 'LosslessAssetsUnavailableError';
+  }
+}
+
+/** The 409 detail of an error answer's text, if it is the lossless pack code; otherwise null. */
+function losslessUnavailableDetail(status, text) {
+  if (status !== 409) return null;
+  try {
+    const detail = JSON.parse(text)?.detail;
+    return detail?.code === LOSSLESS_ASSETS_UNAVAILABLE ? detail : null;
+  } catch {
+    return null;
   }
 }
 
@@ -183,7 +220,14 @@ async function measureText(models, expected) {
   }
 }
 
+/**
+ * Has the local server make the deck's PDF and downloads it. options.assetMode ('standard' when
+ * missing) picks the card images on the server.
+ * @throws {LosslessAssetsUnavailableError} if the server could not use the lossless files
+ * @throws {TypeError} if assetMode is neither 'standard' nor 'lossless': nothing is converted or sent
+ */
 export async function exportDeckViaPythonServer(deckItems, options) {
+  const assetMode = normalizeAssetMode(options.assetMode);
   const itemsPayload = await Promise.all(
     deckItems.map(async (item) => {
       const model = { ...(item.model || {}) };
@@ -219,12 +263,17 @@ export async function exportDeckViaPythonServer(deckItems, options) {
         backMode: options.backMode,
         customBackDataUrl,
         watermark: options.watermark,
+        assetMode,
       },
     }),
   });
 
   if (!resp.ok) {
     const errText = await resp.text();
+    const lossless = losslessUnavailableDetail(resp.status, errText);
+    if (lossless) {
+      throw new LosslessAssetsUnavailableError(`Server PDF error (409): ${lossless.message || lossless.code}`);
+    }
     throw new Error(`Server PDF error (${resp.status}): ${errText}`);
   }
 

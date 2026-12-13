@@ -17,10 +17,16 @@
     <aside class="sidebar">
       <header class="brand-header">
         <div class="brand-title-wrap">
-          <img src="./assets/LogoLight.png" alt="YGO Edison Proxy Forge" class="brand-logo" width="44" height="44" />
-          <div>
-            <h1 data-i18n="appTitle">YGO Edison Proxy Forge</h1>
-            <p class="subtitle" data-i18n="appSubtitle">Generatore Proxy Formato Edison (Pre-Xyz)</p>
+          <img src="./assets/LogoLight.png" alt="" class="brand-logo" width="44" height="44" />
+          <div class="brand-text">
+            <h1>
+              <span class="brand-line" data-i18n="appTitleLine1">YGO Edison++</span>
+              <span class="brand-line" data-i18n="appTitleLine2">Proxy Forge</span>
+            </h1>
+            <p class="subtitle">
+              <span class="brand-line" data-i18n="appSubtitleLine1">Edison Format Proxy Generator</span>
+              <span class="brand-line" data-i18n="appSubtitleLine2">w/support for modern formats</span>
+            </p>
           </div>
         </div>
         <div class="lang-picker">
@@ -331,7 +337,7 @@
         <div class="toolbar-links">
           <a href="https://github.com/GregorioCavulla/YGO_ProxyForge" target="_blank" rel="noopener noreferrer"
             class="toolbar-link" data-i18n="githubRepoBtn">GitHub</a>
-          <a id="download-local-link" href="https://github.com/GregorioCavulla/YGO_ProxyForge/releases/latest"
+          <a id="download-local-link" href="https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest"
             target="_blank" rel="noopener noreferrer" class="toolbar-link toolbar-link-download"
             data-i18n="downloadLocalBtn">Scarica Locale (Python)</a>
           <a href="https://github.com/GregorioCavulla/YGO_ProxyForge/issues/new" target="_blank"
@@ -349,6 +355,22 @@
           </label>
         </div>
         <div class="toolbar-end">
+          <!-- Lo-Fi / Hi-Fi card images: stays hidden until the whole optional pack is verified.
+               The two words are literal in every language; tapping one shows the help -->
+          <div id="asset-mode-group" class="asset-mode" hidden>
+            <span class="asset-mode-side asset-mode-lofi" tabindex="-1">Lo-Fi</span>
+            <input id="asset-mode-switch" class="asset-mode-switch" type="checkbox" role="switch"
+              aria-label="Hi-Fi card images" data-i18n-aria-label="assetModeLabel"
+              aria-describedby="asset-mode-help" />
+            <span class="asset-mode-side asset-mode-hifi" tabindex="-1">Hi-Fi</span>
+            <div id="asset-mode-help" class="asset-mode-help" role="tooltip">
+              <p><strong>Lo-Fi</strong> <span data-i18n="assetModeHelpLoFi">Uses smaller, lossy images for faster
+                  loading.</span></p>
+              <p><strong>Hi-Fi</strong> <span data-i18n="assetModeHelpHiFi">Uses larger, lossless files for frames,
+                  attributes, icons and the Original YGO back. Loading may take longer.</span></p>
+              <p data-i18n="assetModeHelpShared">Also used in PDFs. Card artwork and PDF image quality are unchanged.</p>
+            </div>
+          </div>
           <label for="theme-select" class="sr-only" data-i18n="themeLabel">Tema</label>
           <select id="theme-select">
             <option value="">Proxy Forge</option>
@@ -365,7 +387,7 @@
       <div id="large-deck-warning" class="large-deck-warning" role="alert" hidden>
         <span aria-hidden="true">⚠️</span>
         <span id="large-deck-warning-text"></span>
-        <a href="https://github.com/GregorioCavulla/YGO_ProxyForge/releases/latest" target="_blank"
+        <a href="https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest" target="_blank"
           rel="noopener noreferrer" class="large-deck-warning-link" data-i18n="largeDeckWarningLink">Scarica Release Locale</a>
       </div>
 
@@ -475,7 +497,8 @@
   <dialog id="duplicate-modal" class="modal" aria-labelledby="duplicate-title">
     <form id="duplicate-form" class="modal-card" method="dialog">
       <div class="modal-header">
-        <h2 id="duplicate-title" data-i18n="duplicateTitle">Duplicate card</h2>
+        <h2 id="duplicate-title" data-i18n="duplicateTitle">Duplicate card - Select the artwork you'd like to use for
+          duplicating this card.</h2>
         <button id="duplicate-close-btn" type="button" class="btn-mini" aria-label="Close" data-i18n-aria-label="closeBtn">×</button>
       </div>
       <div class="art-chooser-list">
@@ -544,13 +567,17 @@
     </form>
   </dialog>
 
-  <dialog id="card-edit-modal" class="modal" aria-labelledby="card-edit-title">
+  <dialog id="card-edit-modal" class="modal" aria-labelledby="card-edit-title" aria-describedby="card-edit-intro">
     <form id="card-edit-form" class="modal-card" method="dialog">
       <div class="modal-header">
-        <h2 id="card-edit-title" data-i18n="editModalTitle">Edit Card</h2>
+        <!-- js/card_edit.js picks the heading and the description each time the dialog opens -->
+        <div class="modal-header-text">
+          <h2 id="card-edit-title" data-i18n="editModalTitle">Edit Card</h2>
+          <p id="card-edit-intro" class="modal-hint" data-i18n="editModalHint">Edit the fields and check the preview.
+            Select Save to update every copy of this card.</p>
+        </div>
         <button id="card-edit-close-btn" type="button" class="btn-mini" aria-label="Close" data-i18n-aria-label="closeBtn">×</button>
       </div>
-      <p class="modal-hint" data-i18n="editModalHint">Changes apply to every copy of this card.</p>
 
       <div class="card-edit-layout">
         <div class="card-edit-preview">
@@ -568,9 +595,9 @@
             </div>
             <!-- A card with several artworks (made from a card): ‹ n/N › steps through them -->
             <div id="card-edit-art-switch" class="art-group" hidden>
-              <button id="card-edit-art-prev" type="button" class="btn-mini">‹</button>
+              <button id="card-edit-art-prev" type="button" class="btn-mini" aria-label="Previous artwork" data-i18n-aria-label="cardPrevArtLabel">‹</button>
               <span id="card-edit-art-label" class="art-label"></span>
-              <button id="card-edit-art-next" type="button" class="btn-mini">›</button>
+              <button id="card-edit-art-next" type="button" class="btn-mini" aria-label="Next artwork" data-i18n-aria-label="cardNextArtLabel">›</button>
             </div>
             <div id="card-edit-legendary-stats-box">
               <label class="edit-check" for="card-edit-legendary-stats">

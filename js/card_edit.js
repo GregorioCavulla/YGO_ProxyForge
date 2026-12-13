@@ -18,7 +18,14 @@
 
 import { t, translateAttribute, translateRace, translateSubtype, MONSTER_RACES } from './i18n.js';
 import { renderCard, measureCardText, fitApprovalLayout, fitApprovals } from './renderer.js';
-import { LINK_ARROW_ORDER, getAttributeAssetUrl, getIconAssetUrl, releaseObjectUrl } from './assets.js';
+import {
+  LINK_ARROW_ORDER,
+  ASSET_MODE_LOSSLESS,
+  LosslessAssetError,
+  getAttributeAssetUrl,
+  getIconAssetUrl,
+  releaseObjectUrl,
+} from './assets.js';
 import { CUSTOM_CARD_TYPES, isCustomCard, mapCustomCardToRenderModel } from './custom_card.js';
 
 const MONSTER_ATTRIBUTES = ['DARK', 'LIGHT', 'EARTH', 'WATER', 'FIRE', 'WIND', 'DIVINE'];
@@ -76,10 +83,13 @@ const isSpellTrap = (b) => b.cardCategory === 'spell' || b.cardCategory === 'tra
 const maxLevel = (b) => (b.levelStyle === 'rank' ? MAX_RANK : MAX_LEVEL);
 
 // { overrides: Map<cardId, object>, getLang(), getWatermark(), getCardText(), getMagicWording(),
-//   getShowNormal(), onChange(cardId) }
+//   getShowNormal(), getAssetMode(), onLosslessError(err, assetMode), onChange(cardId) }
 let host = null;
 const dom = {};
 let editingItem = null;
+// Counts the openings of the dialog: what an earlier one asked for is left behind, even when the
+// same card is opened again (see stillOpen)
+let openings = 0;
 let formArrows = new Set();
 // Card creator mode, for a custom card (null otherwise): { onCreate (what Save hands a card that
 // is not in the deck yet to), type, bases (the default model of every type), lastShown (field
@@ -438,6 +448,12 @@ function rebaseForm() {
   if (!item || custom || !formBase) return;
   const base = baseOf(item);
   if (base === formBase) return;
+  // The tile drawn again from the same model (other card images, say): nothing to take, so the
+  // fields, their pickers and the focus stay as they are
+  if (JSON.stringify(base) === JSON.stringify(formBase)) {
+    formBase = base;
+    return;
+  }
   const lang = host.getLang();
   const edits = collectEdits(formBase, readForm(formBase));
   const shown = applyCardEdits({ ...base }, edits, lang);
@@ -677,6 +693,7 @@ export function buildPicker(container, name, options) {
 }
 
 function buildPickersFor(base, lang) {
+  const mode = host.getAssetMode?.();
   if (isMonster(base)) {
     buildTypeSlots(base, lang);
     const attrs = [...MONSTER_ATTRIBUTES];
@@ -685,8 +702,9 @@ function buildPickersFor(base, lang) {
     buildPicker(
       dom.attributePicker,
       'card-edit-attribute',
-      attrs.map((attr) => ({ value: attr, label: translateAttribute(attr, lang), img: getAttributeAssetUrl(attr) }))
+      attrs.map((attr) => ({ value: attr, label: translateAttribute(attr, lang), img: getAttributeAssetUrl(attr, mode) }))
     );
+    watchPickerImages(dom.attributePicker, mode);
   }
   if (isSpellTrap(base)) {
     const icons = [...SPELL_TRAP_ICONS[base.cardCategory]];
@@ -698,10 +716,64 @@ function buildPickersFor(base, lang) {
       icons.map((icon) => ({
         value: icon,
         label: t(lang, ICON_LABEL_KEYS[icon] || icon),
-        img: icon ? getIconAssetUrl(icon) : null,
+        img: icon ? getIconAssetUrl(icon, mode) : null,
       }))
     );
+    watchPickerImages(dom.iconPicker, mode);
   }
+}
+
+// The Attribute and Spell/Trap icon pickers, with the URL of each option's image in a mode
+const ASSET_PICKERS = [
+  ['attributePicker', getAttributeAssetUrl],
+  ['iconPicker', getIconAssetUrl],
+];
+
+// Whether the dialog is still open as it was opened at `opening` (see openings): not closed, nor
+// opened again since, for this card or another
+function stillOpen(opening) {
+  return Boolean(dom.modal.open && editingItem) && opening === openings;
+}
+
+/**
+ * Notes the mode a picker's images were made for, and has a lossless image that fails switch the
+ * page to Lo-Fi (see host.onLosslessError), as a card that fails to draw does. The images are lazy:
+ * only a picker that shows asks for them. An image of a dialog closed or opened again since, or
+ * one a rebuilt picker no longer holds, was left behind: its failure changes nothing.
+ */
+function watchPickerImages(container, mode) {
+  const opening = openings;
+  for (const img of container.querySelectorAll('img')) {
+    img.dataset.assetMode = mode;
+    img.addEventListener('error', () => {
+      const shownMode = img.dataset.assetMode;
+      if (shownMode !== ASSET_MODE_LOSSLESS) return;
+      if (!stillOpen(opening) || !container.contains(img)) return;
+      const url = img.getAttribute('src');
+      host.onLosslessError?.(new LosslessAssetError(decodeURI(url), url), shownMode);
+    });
+  }
+}
+
+/**
+ * The card images were switched (Lo-Fi or Hi-Fi): an open dialog shows the pickers' images and
+ * draws the preview in the new ones. Its fields, what they hold, the picked options and the focus
+ * stay as they are; the preview keeps its last whole picture until the new one is drawn.
+ */
+export function refreshCardEditAssets() {
+  if (!editingItem || !host) return;
+  const mode = host.getAssetMode?.();
+  for (const [name, urlOf] of ASSET_PICKERS) {
+    for (const chip of dom[name].querySelectorAll('.edit-chip')) {
+      const img = chip.querySelector('img');
+      const value = chip.querySelector('input')?.value;
+      const url = img && value ? urlOf(value, mode) : null;
+      if (!url) continue;
+      img.dataset.assetMode = mode;
+      if (img.getAttribute('src') !== url) img.src = url;
+    }
+  }
+  drawPreview();
 }
 
 /**
@@ -746,28 +818,47 @@ async function drawPreview() {
       previewQueued = false;
       const item = editingItem;
       if (!item) break;
-      rebaseForm();
-      const base = dialogBase();
-      const lang = host.getLang();
-      const edits = collectEdits(base, readForm(base));
-      const model = applyCardEdits({ ...base }, edits, lang);
-      applyCardText(model, host.getCardText(), edits);
-      // A custom card type's defaults have the blank artwork; the card's own, or a photo picked
-      // here, goes on top
-      if (custom?.art) {
-        model.artworkUrl = custom.art;
-        model.artworkFallbackUrl = '';
+      const opening = openings;
+      // Taken before anything is waited for: this drawing keeps to the images chosen now
+      const assetMode = host.getAssetMode?.();
+      try {
+        rebaseForm();
+        const base = dialogBase();
+        const lang = host.getLang();
+        const edits = collectEdits(base, readForm(base));
+        const model = applyCardEdits({ ...base }, edits, lang);
+        applyCardText(model, host.getCardText(), edits);
+        // A custom card type's defaults have the blank artwork; the card's own, or a photo picked
+        // here, goes on top
+        if (custom?.art) {
+          model.artworkUrl = custom.art;
+          model.artworkFallbackUrl = '';
+        }
+        previewCanvas ||= document.createElement('canvas');
+        await renderCard(previewCanvas, model, host.getWatermark(), assetMode);
+        const fit = await measureCardText(model);
+        // Left behind meanwhile, its picture and fit are not shown: the dialog was closed or opened
+        // again since (the same card can be opened again: see stillOpen), or the draft changed
+        // (previewQueued: the drawing that follows shows it)
+        if (editingItem !== item || !stillOpen(opening) || previewQueued) continue;
+        // Switched to other images meanwhile: the preview keeps its picture until those are drawn
+        if (host.getAssetMode?.() !== assetMode) {
+          previewQueued = true;
+          continue;
+        }
+        showTextFit(fit, lang);
+        if (dom.preview.width !== previewCanvas.width) dom.preview.width = previewCanvas.width;
+        if (dom.preview.height !== previewCanvas.height) dom.preview.height = previewCanvas.height;
+        const pctx = dom.preview.getContext('2d');
+        pctx.clearRect(0, 0, dom.preview.width, dom.preview.height);
+        pctx.drawImage(previewCanvas, 0, 0);
+      } catch (err) {
+        if (!(err instanceof LosslessAssetError)) throw err;
+        // The preview keeps its last picture; the switch to Lo-Fi draws it again. Only for the
+        // draft as it is shown: not for a dialog closed or opened again since, nor a draft
+        // changed since (previewQueued: the drawing that follows asks for its own images)
+        if (stillOpen(opening) && !previewQueued) host.onLosslessError?.(err, assetMode);
       }
-      previewCanvas ||= document.createElement('canvas');
-      await renderCard(previewCanvas, model, host.getWatermark());
-      const fit = await measureCardText(model);
-      if (editingItem !== item) continue;
-      showTextFit(fit, lang);
-      if (dom.preview.width !== previewCanvas.width) dom.preview.width = previewCanvas.width;
-      if (dom.preview.height !== previewCanvas.height) dom.preview.height = previewCanvas.height;
-      const pctx = dom.preview.getContext('2d');
-      pctx.clearRect(0, 0, dom.preview.width, dom.preview.height);
-      pctx.drawImage(previewCanvas, 0, 0);
     } while (previewQueued);
   } catch (err) {
     console.error('[CardEdit] Preview failed:', err);
@@ -1031,10 +1122,30 @@ function switchCustomType(type) {
 }
 
 /**
+ * The heading and the description under it, chosen on every open: an edit of a real card or a
+ * blank Token, or a custom card that is new, a copy of a tile, or one opened again.
+ */
+function showHeading(lang) {
+  let title = 'editModalTitle';
+  let hint = 'editModalHint';
+  if (custom) {
+    title = 'customCardTitle';
+    if (!custom.onCreate) hint = 'customCardHintReopen';
+    else hint = custom.context === 'copy' ? 'customCardHintCopy' : 'customCardHintNew';
+  }
+  // The keys are set too, so a translation pass keeps the text that was chosen
+  for (const [el, key] of [[dom.title, title], [dom.intro, hint]]) {
+    el.dataset.i18n = key;
+    el.textContent = t(lang, key);
+  }
+}
+
+/**
  * Opens the dialog for a deck item, showing only the fields its card prints, filled from the
  * item's model. A custom card opens in the card creator's mode, from its type's defaults while it
  * has no model. `create` is given for a custom card that is not in the deck yet: Save hands the
- * card to `create.onCreate`, and `create.art` is a photo it starts with, as if picked here.
+ * card to `create.onCreate`, `create.context` says where it comes from ('new' or 'copy'), and
+ * `create.art` is a photo it starts with, as if picked here.
  */
 export async function openCardEditDialog(item, create = null) {
   if (!dom.modal) return;
@@ -1050,6 +1161,7 @@ export async function openCardEditDialog(item, create = null) {
     if (custom?.art && custom.art !== editingItem?.customArtUrl) releaseObjectUrl(custom.art);
     custom = {
       onCreate: create?.onCreate,
+      context: create?.context,
       type,
       bases,
       lastShown: Object.fromEntries(FIELDS.map((field) => [field.id, type])),
@@ -1069,8 +1181,9 @@ export async function openCardEditDialog(item, create = null) {
   }
   if (!base) return;
   editingItem = item;
+  openings++;
 
-  dom.title.textContent = t(lang, custom ? 'customCardTitle' : 'editModalTitle');
+  showHeading(lang);
   dom.customBox.hidden = !custom;
   dom.resetAllBtn.hidden = Boolean(custom);
   showFieldsFor(base, lang);
@@ -1086,6 +1199,8 @@ export async function openCardEditDialog(item, create = null) {
   dom.resetAllBtn.title = t(lang, 'editResetAllTooltip');
   dom.artUploadBtn.title = t(lang, 'cardUploadArtTooltip');
   dom.artResetBtn.title = t(lang, 'cardResetArtTooltip');
+  dom.artPrevBtn.title = t(lang, 'cardPrevArtLabel');
+  dom.artNextBtn.title = t(lang, 'cardNextArtLabel');
   for (const btn of [dom.artUploadBtn, dom.artResetBtn]) btn.setAttribute('aria-label', btn.title);
   dom.artResetBtn.hidden = !custom?.art;
   if (custom) syncArtSwitch();
@@ -1146,11 +1261,13 @@ async function resetAllEdits() {
  * Wires the dialog up once at startup.
  * @param {{ overrides: Map<string, object>, getLang: () => string, getWatermark: () => object,
  *   getCardText: () => object, getMagicWording: () => boolean, getShowNormal: () => boolean,
+ *   getAssetMode: () => string, onLosslessError: (err: Error, assetMode: string) => void,
  *   keepFitApprovals: (cardId: string, before: object, after: object,
  *   editing: { item: object, base: object }) => object,
  *   onChange: (cardId: string) => Promise<void> }} options overrides, keepFitApprovals (what
  *   Save keeps of the card's choices to print a box without its last lines) and onChange take the
- *   key of editKeyOf
+ *   key of editKeyOf; getAssetMode gives the card images (Lo-Fi 'standard' or Hi-Fi 'lossless')
+ *   the pickers and the preview show, and onLosslessError is told when a lossless one fails
  */
 export function initCardEditDialog(options) {
   host = options;
@@ -1159,6 +1276,7 @@ export function initCardEditDialog(options) {
   if (!dom.modal) return;
   dom.form = $('card-edit-form');
   dom.title = $('card-edit-title');
+  dom.intro = $('card-edit-intro');
   dom.closeBtn = $('card-edit-close-btn');
   dom.cancelBtn = $('card-edit-cancel-btn');
   dom.resetAllBtn = $('card-edit-restore-btn');
@@ -1171,6 +1289,8 @@ export function initCardEditDialog(options) {
   dom.artInput = $('card-edit-art-input');
   dom.artResetBtn = $('card-edit-art-reset');
   dom.artSwitch = $('card-edit-art-switch');
+  dom.artPrevBtn = $('card-edit-art-prev');
+  dom.artNextBtn = $('card-edit-art-next');
   dom.artLabel = $('card-edit-art-label');
   dom.name = $('card-edit-name');
   dom.typeLine = $('card-edit-typeline');

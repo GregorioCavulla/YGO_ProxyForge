@@ -248,6 +248,17 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+}
+
+.brand-text {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* The heading and the subtitle are two lines each, translated one line at a time */
+.brand-line {
+  display: block;
 }
 
 .brand-logo {
@@ -268,6 +279,11 @@ body {
   margin: 2px 0 0;
   font-size: 0.78rem;
   color: var(--text-muted);
+}
+
+/* A long subtitle must not squeeze the language picker under its two letters */
+.lang-picker {
+  flex-shrink: 0;
 }
 
 .lang-picker select,
@@ -592,8 +608,151 @@ select:focus {
   gap: 8px;
 }
 
+/* The French links need 263px on one line, more than the narrowest screens leave: let them wrap
+   there only. Elsewhere they fit by wrapping their own text */
+@media (max-width: 328px) {
+  .toolbar-links:lang(fr) {
+    flex-wrap: wrap;
+  }
+}
+
 .toolbar-end select {
   width: auto;
+}
+
+.toolbar-end {
+  flex-wrap: wrap;
+}
+
+/* Lo-Fi / Hi-Fi switch and its help. The group wraps as one piece */
+.asset-mode {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.asset-mode[hidden] {
+  display: none;
+}
+
+.asset-mode-side {
+  padding: 4px 2px;
+  color: var(--text-muted);
+  cursor: help;
+}
+
+/* Beside a shown switch the toolbar's end stays at the right when it wraps to its own row, so
+   the help below opens inside the preview area */
+@media (min-width: 901px) {
+  .toolbar-end:has(.asset-mode:not([hidden])) {
+    margin-left: auto;
+  }
+}
+
+/* The side in use is underlined, so the state does not depend on colour */
+.asset-mode:has(.asset-mode-switch:not(:checked)) .asset-mode-lofi,
+.asset-mode:has(.asset-mode-switch:checked) .asset-mode-hifi {
+  color: var(--text-main);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.asset-mode-switch {
+  appearance: none;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  margin: 0;
+  border: 1px solid var(--text-muted);
+  border-radius: 999px;
+  background-color: var(--bg-input);
+  /* The thumb: left is Lo-Fi, right is Hi-Fi */
+  background-image: radial-gradient(circle closest-side, var(--text-main) 85%, transparent 95%);
+  background-repeat: no-repeat;
+  background-size: 18px 18px;
+  background-position: 1px center;
+  cursor: pointer;
+  transition: background-position 0.15s, background-color 0.15s;
+}
+
+.asset-mode-switch:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  background-image: radial-gradient(circle closest-side, var(--on-primary) 85%, transparent 95%);
+  background-position: 19px center;
+}
+
+.asset-mode-switch:focus-visible,
+.asset-mode-side:focus-visible {
+  outline: 2px solid var(--link-hover);
+  outline-offset: 2px;
+}
+
+/* Under the group and lined up with its right edge, as the group sits at the right of the
+   toolbar. Shown while the pointer is over the group, the switch has keyboard focus or a side
+   label was tapped */
+.asset-mode-help {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 30;
+  width: min(290px, calc(100vw - 40px));
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+}
+
+/* Bridges the gap above the help, so the pointer can move onto it */
+.asset-mode-help::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 9px;
+}
+
+.asset-mode-help p {
+  margin: 0;
+}
+
+.asset-mode-help p + p {
+  margin-top: 6px;
+}
+
+.asset-mode:hover .asset-mode-help,
+.asset-mode:has(.asset-mode-switch:focus-visible) .asset-mode-help,
+.asset-mode:has(.asset-mode-side:focus) .asset-mode-help {
+  display: block;
+}
+
+/* Escape closes the help: the script adds the class until the pointer or the focus leaves. By its
+   id, so it wins over every rule above that shows the help, the keyboard focus ones too */
+#asset-mode-group.help-dismissed .asset-mode-help {
+  display: none;
+}
+
+/* High contrast modes drop the drawn track and thumb: show the plain checkbox there */
+@media (forced-colors: active) {
+  .asset-mode-switch {
+    appearance: auto;
+    width: 18px;
+    height: 18px;
+  }
 }
 
 .toolbar-link {
@@ -935,6 +1094,24 @@ select:focus {
   justify-content: flex-end;
 }
 
+/* The heading with its description under it, and the close button beside the heading */
+#card-edit-modal .modal-header {
+  align-items: flex-start;
+}
+
+#card-edit-modal .modal-header-text {
+  min-width: 0;
+}
+
+#card-edit-modal .modal-header .modal-hint {
+  margin-top: 4px;
+}
+
+#card-edit-modal .modal-header .btn-mini,
+#duplicate-modal .modal-header .btn-mini {
+  flex-shrink: 0;
+}
+
 .card-edit-layout {
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr);
@@ -1150,6 +1327,34 @@ select:focus {
   max-width: 1020px;
 }
 
+/* The duplicate dialog's heading is a full sentence: the close button stays at its top */
+#duplicate-modal .modal-header {
+  align-items: flex-start;
+}
+
+/* Its two actions take half the width each and stay the same height when a label wraps */
+#duplicate-modal .btn-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#duplicate-modal .btn-row .btn {
+  overflow-wrap: anywhere;
+}
+
+/* The long heading can take several lines on a narrow screen: the artwork list takes what is left
+   of the height, so both actions stay in view */
+#duplicate-modal .modal-card {
+  max-height: calc(100dvh - 38px);
+  overflow-y: auto;
+}
+
+#duplicate-modal .art-chooser-list {
+  flex: 1 1 auto;
+  min-height: 96px;
+  max-height: none;
+}
+
 .art-chooser-list {
   display: flex;
   flex-direction: column;
@@ -1363,6 +1568,21 @@ select:focus {
   }
 }
 
+/* Two field columns need about 225px each for the longest name and its Reset (German). Stack them
+   on narrow phones, and just above 720px where the preview takes the room beside them */
+@media (max-width: 540px), (min-width: 721px) and (max-width: 800px) {
+  .edit-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Narrow phones: the three dialog buttons do not always fit one line */
+@media (max-width: 540px) {
+  #card-edit-modal .btn-row {
+    flex-wrap: wrap;
+  }
+}
+
 .app-footer {
   margin-top: auto;
   padding-top: 16px;
@@ -1460,6 +1680,11 @@ select:focus {
     max-height: none;
     border-right: none;
     border-bottom: 1px solid var(--border);
+  }
+  /* The toolbar wraps here and the switch can start a row: open its help towards the right */
+  .asset-mode-help {
+    left: 0;
+    right: auto;
   }
 }
 

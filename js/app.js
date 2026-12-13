@@ -12,7 +12,15 @@ import { isCustomCard, createCustomCardJson, mapCustomCardToRenderModel } from '
 import { initCatalog } from './catalog.js';
 import { initEdisonErrata, getEdisonErrataOverride } from './errata.js';
 import { initTokenStats, needsTokenStats, refetchTokenStats } from './tokens.js';
-import { preloadCoreAssets, initAdaptiveFavicon, releaseObjectUrl } from './assets.js';
+import {
+  preloadCoreAssets,
+  initAdaptiveFavicon,
+  releaseObjectUrl,
+  ASSET_MODE_STANDARD,
+  ASSET_MODE_LOSSLESS,
+  LosslessAssetError,
+  verifyLosslessAssetsStatic,
+} from './assets.js';
 import {
   prepareCard,
   measureCardText,
@@ -21,20 +29,29 @@ import {
   fitApprovalLayout,
   fitApprovals,
 } from './renderer.js';
-import { initCardEditDialog, openCardEditDialog, refreshCardEditDialog, applyCardEdits, applyCardText, editKeyOf } from './card_edit.js';
+import {
+  initCardEditDialog,
+  openCardEditDialog,
+  refreshCardEditDialog,
+  refreshCardEditAssets,
+  applyCardEdits,
+  applyCardText,
+  editKeyOf,
+} from './card_edit.js';
 import { initArtChooser, openArtChooser } from './art_chooser.js';
 import { initDuplicateDialog, openDuplicateDialog } from './duplicate_card.js';
 import { computeLayout, downloadCutFile, exportDeckToPdf } from './pdf.js';
 import {
-  detectPythonBackend,
+  detectLocalBackend,
   exportDeckViaPythonServer,
   measureTextViaPythonServer,
+  LosslessAssetsUnavailableError,
   ServerOutdatedError,
   TextFitCheckError,
 } from './pdf_server.js';
 import { initPrintPreview, refreshPrintPreview } from './print_preview.js';
 import { initTheme } from './theme.js';
-import { initSettings, nextSettingsOrder, readSettings, saveSettings } from './settings.js';
+import { initSettings, nextSettingsOrder, readSettings, saveSettings, syncResetButtons } from './settings.js';
 
 /**
  * The cards' edits by key (see editKeyOf), a Map that also counts its changes: revision(key)
@@ -107,6 +124,11 @@ const state = {
   // An import or a language refresh is running (see syncBusyControls)
   isLoading: false,
   hasPythonBackend: false,
+  // The card images: Lo-Fi ('standard') or Hi-Fi ('lossless', see setAssetMode). Every page starts
+  // in Lo-Fi; a saved Hi-Fi is turned on once the lossless pack is found (see offerLossless)
+  assetMode: ASSET_MODE_STANDARD,
+  // Whether the whole lossless pack was found (see detectLossless): only then can Hi-Fi be chosen
+  losslessAvailable: false,
 };
 
 let uidCounter = 1;
@@ -202,6 +224,9 @@ function cacheDom() {
   dom.largeDeckWarningText = document.getElementById('large-deck-warning-text');
   dom.downloadLocalLink = document.getElementById('download-local-link');
   dom.toast = document.getElementById('toast');
+  dom.assetModeGroup = document.getElementById('asset-mode-group');
+  dom.assetModeSwitch = document.getElementById('asset-mode-switch');
+  dom.assetModeHelp = document.getElementById('asset-mode-help');
 
   dom.replaceConfirmModal = document.getElementById('replace-confirm-modal');
   dom.replaceConfirmCounts = document.getElementById('replace-confirm-counts');
@@ -238,6 +263,9 @@ function applyTranslations() {
 
 // The kind of message on the status line ('info', 'success', 'warn' or 'error')
 let statusType = 'info';
+// The graver of two kinds of message: an error above a warning above the rest
+const STATUS_GRAVITY = ['info', 'success', 'warn', 'error'];
+const graver = (a, b) => (STATUS_GRAVITY.indexOf(b) > STATUS_GRAVITY.indexOf(a) ? b : a);
 
 /** Writes the status line now (an action's own message, such as an unreadable back image) */
 function setStatus(message, type = 'info') {
@@ -261,28 +289,75 @@ function takeStatus() {
   return statusOwner;
 }
 
-/** Writes the status line for the work that took it as `owner`, if that work still has it */
+/**
+ * Writes the status line for the work that took it as `owner`, if that work still has it. The
+ * messages that must be seen on that line stay after what it writes (see noticeLine).
+ */
 function writeStatus(owner, message, type = 'info') {
+  // What an import says last, kept even when newer work has taken its line (see runImport)
+  if (owner !== null && owner === importLine) importResult = { message, type };
   if (owner !== statusOwner) return false;
-  setStatus(message, type);
+  if (owner === noticeLine) setStatus(`${message} ${notices.text}`.trim(), graver(type, notices.type));
+  else setStatus(message, type);
   return true;
 }
 
-// A PDF that fails says so even when newer work has the status line (CL-Q09): exportFailure is
-// the line it took for its error, so a language refresh that ends later adds its result after it;
-// exportFailureDuringImport is the error an import running then says after its own message
-let exportFailure = 0;
-let exportFailureDuringImport = null;
+// A PDF that fails says so even when newer work has the status line (CL-Q09), and so does Hi-Fi
+// switched off because its files failed (see losslessFailed). Such messages stay on the status
+// line until newer work takes it: noticeLine is that line (an owner, see takeStatus) and notices
+// what it shows after its own work's message, so that what ends later (a language refresh, an
+// import, a Token stats refetch) is said after them, with the graver kind, rather than replacing
+// them. messagesDuringImport are the ones an import running then says after its own message, as
+// { key, args, type }: put in words when they are first shown, in the language chosen then.
+let noticeLine = null;
+let notices = { text: '', type: 'info' };
+let messagesDuringImport = [];
+// The line an import running took, and what it said there last (see writeStatus)
+let importLine = null;
+let importResult = null;
 
-/** Shows the error of a PDF that failed, whoever has the status line now (see exportFailure) */
-function reportExportFailure(owner, message) {
-  if (writeStatus(owner, message, 'error')) return;
-  if (importing) {
-    exportFailureDuringImport = message;
+/**
+ * Adds messages ({ text, type }) after the messages that must be seen on their line (see
+ * noticeLine), the line of the work that has it now becoming theirs if it is not yet.
+ */
+function addNotices(list) {
+  if (list.length === 0) return;
+  if (noticeLine !== statusOwner) {
+    noticeLine = statusOwner;
+    notices = { text: '', type: 'info' };
+  }
+  const text = list.map((m) => m.text).join(' ');
+  const type = list.reduce((kind, m) => graver(kind, m.type), 'info');
+  notices = { text: `${notices.text} ${text}`.trim(), type: graver(notices.type, type) };
+  setStatus(`${dom.statusMessage.textContent} ${text}`.trim(), graver(statusType, type));
+}
+
+/**
+ * Shows a message that must be seen (`key` and `args`, see t), whoever has the status line now:
+ * on the line of the work that took it as `owner` while that work still has it; after an import
+ * that is running, when it ends; after the messages that must be seen already on the line; else
+ * on a line of its own. Each is said once, in the language chosen when it is first shown.
+ */
+function reportAlways(owner, key, args, type) {
+  if (importing && owner !== statusOwner) {
+    messagesDuringImport.push({ key, args, type });
     return;
   }
-  exportFailure = takeStatus();
-  writeStatus(exportFailure, message, 'error');
+  const text = t(state.lang, key, args);
+  if ((owner !== null && owner === statusOwner) || statusOwner !== noticeLine) {
+    // On the work's own line, in place of its progress, else on a line of its own
+    if (owner === null || owner !== statusOwner) takeStatus();
+    noticeLine = statusOwner;
+    notices = { text, type };
+    setStatus(text, type);
+    return;
+  }
+  addNotices([{ text, type }]);
+}
+
+/** Shows the error of a PDF that failed, whoever has the status line now (see reportAlways) */
+function reportExportFailure(owner, key, args) {
+  reportAlways(owner, key, args, 'error');
 }
 
 /** Hides the progress bar of the work that took it as `owner`, if that work still has it */
@@ -502,9 +577,15 @@ async function buildModel(input, view) {
   return { base, model };
 }
 
-// What a tile shows once a model is drawn on it with a watermark (see item.painted)
-function paintKey(model, watermark) {
-  return JSON.stringify([model, watermark]);
+// What a tile shows once a model is drawn on it with a watermark, in Lo-Fi or Hi-Fi images (see
+// item.painted)
+function paintKey(model, watermark, assetMode) {
+  return JSON.stringify([model, watermark, assetMode]);
+}
+
+// Whether an error is a lossless file that could not be used, in the page or by the local server
+function isLosslessFailure(err) {
+  return err instanceof LosslessAssetError || err instanceof LosslessAssetsUnavailableError;
 }
 
 /**
@@ -519,11 +600,17 @@ function renderDeckItem(item) {
  * Only the draw of a tile started last sets its model and paints it: an earlier one that ends
  * later leaves the tile alone, and so does any draw once the tile has left the deck. The tile shows
  * its last card, whole, until the new one is drawn in one go. item.painted records what it shows.
+ * A draw settles once the tile's latest draw has ended, or the tile has left the deck (see
+ * leaveDeck): whatever waits for an earlier draw (an import, a language refresh) waits for the
+ * tile as it is shown, no less and no more. A replaced draw stops waiting for its own images then,
+ * so an image only it asked for holds nothing up.
  */
 async function drawDeckItem(item) {
   const draw = (item.draws ?? 0) + 1;
   item.draws = draw;
   const isLatest = () => draw === item.draws;
+  // Settles once the tile's latest draw has ended; the draws under way meanwhile share it
+  const drawn = (item.drawn ??= settler());
   // What this draw paints, once its model is built: { key, done }, done settling once the tile
   // shows it or the draw has ended without it; null when it paints nothing (see matchingPaints)
   let plan;
@@ -531,15 +618,41 @@ async function drawDeckItem(item) {
     plan = resolve;
   });
   try {
-    await paintTile(item, isLatest, plan);
+    await paintTile(item, isLatest, plan, drawn.promise);
   } finally {
     plan(null);
+    if (isLatest()) {
+      // The tile's latest draw has ended, whether it painted or not (see tileShowsMode)
+      item.drawEnded = draw;
+      drawn.settle();
+      if (item.drawn === drawn) item.drawn = null;
+      // A print preview that waits for this tile looks again, even if it painted nothing
+      refreshPrintPreview();
+    }
   }
+  // Replaced meanwhile: settles with the draw that replaced it
+  await drawn.promise;
 }
 
-async function paintTile(item, isLatest, plan) {
+// A promise and the function that settles it
+function settler() {
+  let settle;
+  const promise = new Promise((resolve) => {
+    settle = resolve;
+  });
+  return { promise, settle };
+}
+
+/** A tile that has left the deck (removed, cleared or replaced): its draws wait for nothing more */
+function leaveDeck(item) {
+  item.drawn?.settle();
+}
+
+async function paintTile(item, isLatest, plan, replaced) {
   syncCardErrataButton(item);
   const view = cardView();
+  // Taken before anything is waited for: the draw keeps to the images chosen when it started
+  const assetMode = state.assetMode;
   const { base, model } = await buildModel(tileInput(item), view);
   if (!isLatest()) return;
   // Keep the generated model so the edit dialog can diff against it and restore it
@@ -550,14 +663,28 @@ async function paintTile(item, isLatest, plan) {
   syncCardEditButtons(item);
   const fitChecked = syncTextFitWarning(item, model);
   if (item.canvas) {
-    const key = paintKey(model, view.watermark);
+    const key = paintKey(model, view.watermark, assetMode);
     let painted;
     plan({ key, done: new Promise((resolve) => (painted = resolve)) });
     try {
-      const paint = await prepareCard(model, view.watermark);
-      if (!isLatest() || !state.deck.includes(item)) return;
+      let paint;
+      const prepared = prepareCard(model, view.watermark, assetMode);
+      // What it gives once the draw has stopped waiting for it is not used (see drawDeckItem)
+      prepared.catch(() => {});
+      try {
+        paint = await Promise.race([prepared, replaced]);
+      } catch (err) {
+        if (!isLosslessFailure(err)) throw err;
+        // The tile keeps its last whole picture. Only the latest draw of a tile still in the
+        // deck switches to Lo-Fi, which draws it again (see losslessFailed): a draw replaced
+        // since, or a tile removed, was left behind, and its failure changes nothing
+        if (isLatest() && state.deck.includes(item)) losslessFailed(err, assetMode);
+        return;
+      }
+      if (!paint || !isLatest() || !state.deck.includes(item)) return;
       paint(item.canvas);
       item.painted = key;
+      item.paintedMode = assetMode;
       // The count says which artwork the tile shows now
       syncArtLabel(item, model.artIndex ?? item.artIndex);
     } finally {
@@ -675,6 +802,97 @@ function flushTypedRedraw() {
   rerenderAllCards();
 }
 
+/**
+ * Whether a tile can go on a print preview sheet drawn in `assetMode`: it shows that mode, or no
+ * draw of it is under way that would (one whose latest draw has ended without painting). A tile
+ * not drawn yet goes on blank while its first draw is under way, as the sheets fill in with the
+ * tiles, except while the sheets change to other card images (`changing`): no sheet is drawn with
+ * a blank card then. Until every tile can, the print preview keeps its last sheets.
+ */
+function tileShowsMode(item, assetMode, changing = false) {
+  if (item.paintedMode === assetMode || item.drawEnded === item.draws) return true;
+  return item.paintedMode === undefined && !changing;
+}
+
+/**
+ * Draws the cards with Lo-Fi ('standard') or Hi-Fi ('lossless') images: the tiles, the open edit
+ * dialog and the print preview, each keeping its last whole picture until the new one is ready.
+ * The deck, its quantities, edits, photos and linked artworks, the scroll position and the view
+ * stay as they are. Hi-Fi only while the lossless pack is available. Each draw keeps the mode it
+ * started with and only the latest draw paints, so of quick switches the last one wins.
+ */
+function setAssetMode(mode) {
+  const next = mode === ASSET_MODE_LOSSLESS && state.losslessAvailable ? ASSET_MODE_LOSSLESS : ASSET_MODE_STANDARD;
+  if (dom.assetModeSwitch) dom.assetModeSwitch.checked = next === ASSET_MODE_LOSSLESS;
+  if (next === state.assetMode) return;
+  state.assetMode = next;
+  rerenderAllCards().catch((err) => console.error(err));
+  refreshCardEditAssets();
+  refreshPrintPreview();
+}
+
+/**
+ * Shows the Lo-Fi / Hi-Fi switch once the whole lossless pack is known to be there (see
+ * detectLossless), set to the saved choice: off, or on with the cards drawn again in Hi-Fi. Until
+ * then the hidden switch holds that choice (see js/settings.js), and a reset or a Save meanwhile
+ * changes what it holds.
+ */
+function offerLossless() {
+  if (!dom.assetModeGroup || !dom.assetModeSwitch) return;
+  const wanted = readSettings()['asset-mode-switch'] === true;
+  state.losslessAvailable = true;
+  dom.assetModeGroup.hidden = false;
+  setAssetMode(wanted ? ASSET_MODE_LOSSLESS : ASSET_MODE_STANDARD);
+  syncResetButtons();
+}
+
+/**
+ * The lossless files cannot be used: the switch goes away and the cards are drawn again in Lo-Fi,
+ * once (see setAssetMode). Drawings still under way in Hi-Fi are dropped by it: each tile, the
+ * edit dialog and the print preview keep their last whole picture meanwhile.
+ */
+function dropLossless() {
+  state.losslessAvailable = false;
+  if (dom.assetModeGroup) {
+    dom.assetModeGroup.hidden = true;
+    dom.assetModeGroup.classList.remove('help-dismissed');
+  }
+  setAssetMode(ASSET_MODE_STANDARD);
+  // The saved choice is kept as it is: the hidden switch holds it again (see js/settings.js)
+  syncResetButtons();
+}
+
+/**
+ * A lossless file failed while the cards were drawn in `assetMode` (a tile, the edit dialog or
+ * the print preview; an export says it in its own words). While that is the mode shown, Hi-Fi is
+ * switched off (see dropLossless) and the status line says so, never silently. A drawing that
+ * started in Hi-Fi before a switch back to Lo-Fi is out of date: it changes nothing. Each of them
+ * tells this only for work still shown: a failure that only work left behind waited for (a draw
+ * replaced since, a removed tile, a closed dialog, sheets no longer asked for) keeps Hi-Fi.
+ */
+function losslessFailed(err, assetMode) {
+  console.warn('[Assets] Lossless file unavailable:', err);
+  if (assetMode !== ASSET_MODE_LOSSLESS || state.assetMode !== ASSET_MODE_LOSSLESS) return;
+  dropLossless();
+  reportAlways(null, 'losslessUnavailable', undefined, 'warn');
+}
+
+/**
+ * Shows the switch when the whole lossless pack is there. The local server says so for its own
+ * files, and only it: the page's own check is never used then. A page with no local server checks
+ * the files itself, in the background, once the standard files have loaded, so it holds up no
+ * startup, import or export. No pack, or any doubt, leaves the switch hidden, silently.
+ */
+async function detectLossless(backend, coreAssets) {
+  const { python, losslessAssets } = await backend;
+  if (python) {
+    if (losslessAssets) offerLossless();
+    return;
+  }
+  await coreAssets.catch(() => {});
+  if (await verifyLosslessAssetsStatic()) offerLossless();
+}
+
 // Tokens loaded before ./token_stats.json arrived were drawn without their stats. Once it has
 // loaded, the ones it fills are drawn again; if it is missing they keep what they have.
 let tokenStatsSettled = null;
@@ -732,11 +950,14 @@ function tokenStatsForExport(owner) {
  * settings, the sidebar's card settings, the print options, the back, and each tile with its
  * quantity, card, edits (with their key and revision, see CardEdits) and photo. Changes made while
  * the PDF is being made are not in it. A photo is read at once, so a photo replaced or removed
- * since is still printed.
+ * since is still printed. The card images (assetMode, Lo-Fi or Hi-Fi) are kept apart from the
+ * sidebar's card settings (view): switching them changes no card's text or its fit (see
+ * isTileUnchanged), only the images the PDF prints.
  */
 function takeExportSnapshot() {
   return {
     settings: readSettings(),
+    assetMode: state.assetMode,
     view: cardView(),
     pdf: { ...state.pdf },
     back: { ...state.back },
@@ -785,7 +1006,8 @@ async function exportItems(snapshot, urls) {
   );
   // The photos' URLs are made only once every card is ready: a card that fails leaves none
   return cards.map(({ item, qty, model, copy }) => {
-    const shown = paintKey(model, snapshot.view.watermark);
+    // A tile is printed only while it shows the card in the images the PDF prints
+    const shown = paintKey(model, snapshot.view.watermark, snapshot.assetMode);
     let printed = model;
     if (copy) {
       const url = URL.createObjectURL(copy);
@@ -1088,7 +1310,7 @@ function openCardCreator() {
     canvas: null,
     errataBtn: null,
   };
-  openCardEditDialog(item, { onCreate: appendDeckItem });
+  openCardEditDialog(item, { context: 'new', onCreate: appendDeckItem });
 }
 
 // Photos let go of while the edit dialog was open (see releasePhoto)
@@ -1156,7 +1378,7 @@ function openCustomCopy(source, photo) {
     canvas: null,
     errataBtn: null,
   };
-  return openCardEditDialog(item, { art, onCreate: (created) => appendDeckItem(created, source) });
+  return openCardEditDialog(item, { context: 'copy', art, onCreate: (created) => appendDeckItem(created, source) });
 }
 
 /**
@@ -1230,6 +1452,7 @@ function createCardElement(item) {
   item.canvas = canvas;
   // A new tile shows nothing yet (a replaced list draws the cards it keeps again)
   item.painted = null;
+  item.paintedMode = undefined;
   canvasWrap.appendChild(canvas);
 
   // ⚠ while the card's text loses lines with no choice for it (see syncTextFitWarning)
@@ -1276,6 +1499,8 @@ function createCardElement(item) {
   qtyGroup.append(minusBtn, qtySpan, plusBtn);
 
   // Artwork switcher: < 1/N >
+  // The < > buttons' rows for item.tileLabels below; none on a card with a single artwork
+  const artTileLabels = [];
   const artCount = Array.isArray(item.cardJson.card_images) ? item.cardJson.card_images.length : 1;
   const artGroup = document.createElement('div');
   artGroup.className = 'art-group';
@@ -1325,6 +1550,7 @@ function createCardElement(item) {
     prevArtBtn.addEventListener('click', () => cycleArt(-1));
     nextArtBtn.addEventListener('click', () => cycleArt(1));
     artGroup.append(prevArtBtn, artLabel, nextArtBtn);
+    artTileLabels.push([prevArtBtn, 'cardPrevArtLabel', true], [nextArtBtn, 'cardNextArtLabel', true]);
   }
 
   // Action buttons: per-card errata + custom art upload + remove
@@ -1406,6 +1632,7 @@ function createCardElement(item) {
   removeBtn.textContent = '×';
   removeBtn.addEventListener('click', () => {
     state.deck = state.deck.filter((d) => d.uid !== item.uid);
+    leaveDeck(item);
     releasePhoto(item.customArtUrl);
     cardEl.remove();
     updateTotalBadge();
@@ -1415,6 +1642,7 @@ function createCardElement(item) {
   // button that shows a symbol (−, +, ×, ⧉, ✎…) is named by its tooltip, so it is announced by
   // its purpose
   item.tileLabels = [
+    ...artTileLabels,
     [minusBtn, 'cardQtyMinusTooltip', true],
     [plusBtn, 'cardQtyPlusTooltip', true],
     [uploadBtn, 'cardUploadArtTooltip', true],
@@ -1471,8 +1699,10 @@ async function handleLoadDeck() {
 async function runImport(work) {
   importing = true;
   refreshOutcome = null;
-  exportFailureDuringImport = null;
+  messagesDuringImport = [];
   const owner = takeStatus();
+  importLine = owner;
+  importResult = null;
   syncBusyControls();
   try {
     await work(owner);
@@ -1481,19 +1711,26 @@ async function runImport(work) {
     writeStatus(owner, t(state.lang, 'errorGeneric', { msg: err.message }), 'error');
   } finally {
     importing = false;
+    importLine = null;
     // A language refresh that ended during the import and was not reported yet (the import was
     // cancelled or stopped early): said after the import's own message
     const language = languageOutcomeText(refreshOutcome);
     refreshOutcome = null;
-    if (language) {
-      const type = statusType === 'error' ? 'error' : language.type;
-      writeStatus(owner, `${dom.statusMessage.textContent} ${language.text}`.trim(), type);
-    }
-    // A PDF that failed meanwhile (CL-Q09)
-    if (exportFailureDuringImport) {
-      const text = `${dom.statusMessage.textContent} ${exportFailureDuringImport}`.trim();
-      writeStatus(owner, text, 'error');
-      exportFailureDuringImport = null;
+    // A PDF that failed meanwhile (CL-Q09), or Hi-Fi switched off (see reportAlways), in the
+    // language chosen now
+    const queued = messagesDuringImport.map(({ key, args, type }) => ({ text: t(state.lang, key, args), type }));
+    messagesDuringImport = [];
+    if (owner === statusOwner) {
+      if (language) {
+        const type = statusType === 'error' ? 'error' : language.type;
+        writeStatus(owner, `${dom.statusMessage.textContent} ${language.text}`.trim(), type);
+      }
+      addNotices(queued);
+    } else if (queued.length > 0) {
+      // Newer work (a Token stats refetch) has taken the line: they are said there all the same,
+      // after what it shows and with what the import itself said, and stay when it ends
+      const own = [importResult && { text: importResult.message, type: importResult.type }, language];
+      addNotices([...own.filter(Boolean), ...queued]);
     }
     endProgress(owner);
     syncBusyControls();
@@ -1611,7 +1848,10 @@ async function loadDeck(owner) {
     const kept = state.deck.filter((old) => isMadeHere(old.cardJson));
     const dropped = state.deck.filter((old) => !isMadeHere(old.cardJson));
     state.deck = [...newItems, ...kept];
-    for (const old of dropped) releasePhoto(old.customArtUrl);
+    for (const old of dropped) {
+      leaveDeck(old);
+      releasePhoto(old.customArtUrl);
+    }
     renderPreviewGrid();
     await rerenderAllCards();
   } else {
@@ -1762,7 +2002,8 @@ async function refreshDeckLanguage() {
 /**
  * Says how the latest language refresh went: the deck's summary, the cards with no text in the
  * language, or the loading error instead of "ready". During an import, the import says it when it
- * ends. A refresh that started during an import that has ended since says it on its own.
+ * ends. A refresh that started during an import that has ended since says it on its own, or after
+ * the messages that must be seen while they are on the line (see noticeLine).
  */
 function reportRefresh(outcome, owner) {
   if (importing) {
@@ -1771,15 +2012,17 @@ function reportRefresh(outcome, owner) {
   }
   const language = languageOutcomeText(outcome);
   if (owner !== null && owner !== statusOwner) {
-    // A PDF's error took the line meanwhile (CL-Q09): what this refresh has to say follows it
-    if (language && statusOwner === exportFailure) {
-      writeStatus(exportFailure, `${dom.statusMessage.textContent} ${language.text}`, 'error');
-    }
+    // A PDF's error took the line meanwhile (CL-Q09), or Hi-Fi switched off: what this refresh has
+    // to say follows it
+    if (language && statusOwner === noticeLine) addNotices([language]);
     return;
   }
   if (owner === null) {
-    // The import it started in has reported already; nothing to add when all went well
-    if (language) writeStatus(takeStatus(), language.text, language.type);
+    // The import it started in has reported already; nothing to add when all went well. After
+    // messages that must be seen (that import's, or ones that came since), its result follows them
+    if (!language) return;
+    if (statusOwner === noticeLine) addNotices([language]);
+    else writeStatus(takeStatus(), language.text, language.type);
     return;
   }
   if (language?.type === 'error') {
@@ -1964,6 +2207,8 @@ function bindEvents() {
     getCardText: () => state.cardText,
     getMagicWording: () => state.useMagicWording,
     getShowNormal: () => state.showNormal,
+    getAssetMode: () => state.assetMode,
+    onLosslessError: losslessFailed,
     keepFitApprovals,
     onChange: rerenderItemsWithId,
   });
@@ -2006,14 +2251,41 @@ function bindEvents() {
     onTextFitClosed?.(dom.textFitModal.returnValue);
     onTextFitClosed = null;
   });
-  initPrintPreview(state);
+  initPrintPreview(state, { tileShowsMode, onLosslessError: losslessFailed });
+
+  // Lo-Fi / Hi-Fi card images (see setAssetMode). The page always starts in Lo-Fi, even where the
+  // browser would put back the switch as it was left; a saved Hi-Fi waits for the pack (see
+  // offerLossless)
+  if (dom.assetModeSwitch) {
+    dom.assetModeSwitch.checked = false;
+    dom.assetModeSwitch.addEventListener('change', () =>
+      setAssetMode(dom.assetModeSwitch.checked ? ASSET_MODE_LOSSLESS : ASSET_MODE_STANDARD)
+    );
+  }
+  // Escape hides the switch's help without switching, until the pointer or the focus leaves the
+  // switch (the class's rule is in css/style.css)
+  if (dom.assetModeGroup && dom.assetModeHelp) {
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || dom.assetModeGroup.hidden) return;
+      if (getComputedStyle(dom.assetModeHelp).display === 'none') return;
+      dom.assetModeGroup.classList.add('help-dismissed');
+    });
+    const showHelpAgain = () => dom.assetModeGroup.classList.remove('help-dismissed');
+    dom.assetModeGroup.addEventListener('pointerleave', showHelpAgain);
+    dom.assetModeGroup.addEventListener('focusout', (e) => {
+      if (!dom.assetModeGroup.contains(e.relatedTarget)) showHelpAgain();
+    });
+  }
 
   dom.clearDeckBtn.addEventListener('click', () => {
     // Not while an import or a language refresh runs: it would put cards back afterwards
     if (isBusy()) return;
     const cleared = state.deck;
     state.deck = [];
-    for (const item of cleared) releasePhoto(item.customArtUrl);
+    for (const item of cleared) {
+      leaveDeck(item);
+      releasePhoto(item.customArtUrl);
+    }
     state.textOverrides.clear();
     dom.deckTextarea.value = '';
     renderPreviewGrid();
@@ -2162,6 +2434,8 @@ function bindEvents() {
       backMode: back.mode,
       customBackImage: back.customImage,
       watermark: view.watermark,
+      // The images at the click, whatever is switched while the PDF is made
+      assetMode: snapshot.assetMode,
     };
     const photoUrls = [];
     pdfExports++;
@@ -2200,15 +2474,19 @@ function bindEvents() {
       saveSettings(snapshot.settings, order);
     } catch (err) {
       console.error(err);
+      // The lossless files failed (in the page or on the local server): Hi-Fi is switched off,
+      // so Export PDF again makes the PDF in Lo-Fi
+      if (isLosslessFailure(err)) dropLossless();
       // Nothing is changed or saved: Export PDF, enabled again, checks again
-      const message =
-        err instanceof ServerOutdatedError
-          ? t(state.lang, 'serverOutdated')
-          : err instanceof TextFitCheckError
-          ? t(state.lang, 'fitCheckFailed')
-          : t(state.lang, 'errorGeneric', { msg: err.message });
+      const [key, args] = isLosslessFailure(err)
+        ? ['losslessExportFailed']
+        : err instanceof ServerOutdatedError
+        ? ['serverOutdated']
+        : err instanceof TextFitCheckError
+        ? ['fitCheckFailed']
+        : ['errorGeneric', { msg: err.message }];
       // No PDF was made: said even if newer work has the status line now (CL-Q09)
-      reportExportFailure(owner, message);
+      reportExportFailure(owner, key, args);
     } finally {
       // A wait for the Token stats ends with its PDF, cancelled or not
       tokenStats?.end();
@@ -2236,15 +2514,19 @@ async function init() {
   );
   // The local PDF server is used from the moment it answers, however long the rest takes: an
   // Export PDF clicked after that goes through it, one clicked before goes through the browser
-  const backend = detectPythonBackend().then((hasPython) => {
-    state.hasPythonBackend = hasPython;
-    if (hasPython && dom.downloadLocalLink) {
+  const backend = detectLocalBackend().then((found) => {
+    state.hasPythonBackend = found.python;
+    if (found.python && dom.downloadLocalLink) {
       dom.downloadLocalLink.hidden = true;
     }
     updateTotalBadge();
+    return found;
   });
+  const coreAssets = preloadCoreAssets();
+  // In the background: nothing waits for it
+  detectLossless(backend, coreAssets).catch((err) => console.warn('[Assets] Lossless check failed:', err));
   await Promise.all([
-    preloadCoreAssets(),
+    coreAssets,
     initCatalog(),
     initEdisonErrata(),
     whenTokenStatsSettled(),
