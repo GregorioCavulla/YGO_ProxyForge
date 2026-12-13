@@ -1,7 +1,7 @@
 <div align="center">
 
-[![Italiano](https://img.shields.io/badge/🇮🇹_Italiano-IT-1e293b?style=flat-square)](./README.md)
-[![English](https://img.shields.io/badge/🇬🇧_English-EN-1e293b?style=flat-square)](./README.en.md)
+[![Italiano](https://img.shields.io/badge/🇮🇹_Italiano-IT-1e293b?style=flat-square)](./README.it.md)
+[![English](https://img.shields.io/badge/🇬🇧_English-EN-1e293b?style=flat-square)](./README.md)
 [![Français](https://img.shields.io/badge/🇫🇷_Français-FR-1e293b?style=flat-square)](./README.fr.md)
 [![Deutsch](https://img.shields.io/badge/🇩🇪_Deutsch-aktiv-22c55e?style=flat-square)](./README.de.md)
 [![Português](https://img.shields.io/badge/🇵🇹_Português-PT-1e293b?style=flat-square)](./README.pt.md)
@@ -50,7 +50,7 @@
 - **🏅 Auflage, Set-Code und Passcode:** Im Bereich Proxy-Wasserzeichen legst du die Auflage fest, die jede Karte unter ihrem Artwork druckt (*1st Edition* mit hochgestelltem „st“, *LIMITED EDITION*, *SPEED DUEL*, *DUEL TERMINAL* oder ein eigener Text), und ob Set-Code und Passcode original, ausgeblendet oder ein eigener Text sind. In ✎ kann eine Karte eigene wählen, dazu einen eigenen Wasserzeichen-Text oder keinen. Pendelkarten drucken sie dort, wo echte Pendelkarten sie drucken.
 - **🖨️ Druckfertiger PDF-Export (`jsPDF`):** Zentriertes Raster mit so vielen Karten, wie auf das Blatt passen (**A5** bis **A2**, **Letter**, **Legal**, **Tabloid**), Schieberegler für Skalierung (70–130 %) und Kartenabstand (0–10 mm), Schnittmarken, Anschnitt, optionalem Schnittrand (0,5 oder 1 mm), optionalem 10 mm Sicherheitsrand für den Drucker (standardmäßig aus) und **gespiegelten Duplexdruck-Rückseiten**, gewählt aus Vorschaubildern von neun Rückseiten (TCG, OCG, Koreanisch, Proxy Forge, Klassisch, Original, Master Duel, Hieroglyphen, Anime) oder einem eigenen Bild.
 - **👁️ Druckvorschau:** Der Umschalter **Karten / Druckvorschau** zeigt die Blätter, die das PDF druckt, jede Vorderseite gefolgt von ihrer gespiegelten Rückseite, wenn eine Rückseite gewählt ist.
-- **✂️ Siser Print & Cut (experimentell):** optionale Siser-Passermarken im PDF und eine SVG-Schneidedatei mit den Kartenumrissen, um das gedruckte Blatt mit Leonardo Design Studio zu schneiden (Anleitung im [englischen README](./README.en.md)).
+- **✂️ Siser Print & Cut (experimentell):** optionale Siser-Passermarken im PDF und eine SVG-Schneidedatei mit den Kartenumrissen, um das gedruckte Blatt mit Leonardo Design Studio zu schneiden (Anleitung im [englischen README](./README.md)).
 - **🌗 Farbschemata:** Das Farbschema-Menü in der Werkzeugleiste wechselt die Oberfläche zwischen Proxy Forge (Standard), Duel Disk, Millennium, Duelltisch, Sammelalbum und Original. Karten und PDFs sehen in jedem Schema gleich aus.
 - **💾 Gespeicherte Einstellungen:** **Einstellungen speichern** am Ende der Seitenleiste behält die Einstellungen der Seitenleiste für deinen nächsten Besuch, und auch das Herunterladen eines PDFs oder einer Schneidedatei speichert sie. Sie bleiben in deinem Browser, für die Adresse, unter der du die App geöffnet hast, und verlassen ihn nie. Mit der lokalen Version schickt **PDF erstellen & herunterladen** die Karten (ihren Text, ihre Änderungen und hochgeladene Artworks), die Rückseite und die PDF-Optionen an das Python-Backend auf deinem eigenen Computer, das das PDF erstellt; die Online-App erstellt es in deinem Browser. **Auf gespeicherte zurücksetzen** und **Auf Standardwerte zurücksetzen** machen deine Änderungen rückgängig. Eine hochgeladene Kartenrückseite wird nicht behalten.
 

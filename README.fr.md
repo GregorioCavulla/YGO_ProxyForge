@@ -1,7 +1,7 @@
 <div align="center">
 
-[![Italiano](https://img.shields.io/badge/🇮🇹_Italiano-IT-1e293b?style=flat-square)](./README.md)
-[![English](https://img.shields.io/badge/🇬🇧_English-EN-1e293b?style=flat-square)](./README.en.md)
+[![Italiano](https://img.shields.io/badge/🇮🇹_Italiano-IT-1e293b?style=flat-square)](./README.it.md)
+[![English](https://img.shields.io/badge/🇬🇧_English-EN-1e293b?style=flat-square)](./README.md)
 [![Français](https://img.shields.io/badge/🇫🇷_Français-actif-22c55e?style=flat-square)](./README.fr.md)
 [![Deutsch](https://img.shields.io/badge/🇩🇪_Deutsch-DE-1e293b?style=flat-square)](./README.de.md)
 [![Português](https://img.shields.io/badge/🇵🇹_Português-PT-1e293b?style=flat-square)](./README.pt.md)
@@ -50,7 +50,7 @@
 - **🏅 Édition, code de set et passcode :** le panneau Filigrane Proxy règle l'édition que chaque carte imprime sous son illustration (*1st Edition* avec son « st » en exposant, *LIMITED EDITION*, *SPEED DUEL*, *DUEL TERMINAL* ou votre propre texte) et si le code de set et le passcode sont les originaux, masqués ou votre propre texte. Dans ✎, une carte peut choisir les siens, ainsi que son propre texte de filigrane ou aucun. Les cartes Pendule les impriment là où les impriment les vraies cartes Pendule.
 - **🖨️ Export PDF (`jsPDF`) :** grille centrée avec autant de cartes que la feuille en contient (**A5** à **A2**, **Letter**, **Legal**, **Tabloid**), curseurs d'échelle (70–130 %) et d'espacement (0–10 mm), traits de coupe, fond perdu, bordure de coupe en option (0,5 ou 1 mm), marge de sécurité de l'imprimante de 10 mm en option (désactivée par défaut) et dos **recto/verso en miroir**, à choisir parmi les miniatures de neuf dos (TCG, OCG, Coréen, Proxy Forge, Classique, Original, Master Duel, Hiéroglyphes, Anime) ou votre propre image.
 - **👁️ Aperçu avant impression :** le sélecteur **Cartes / Aperçu avant impression** montre les feuilles que le PDF imprimera, chaque recto suivi de son verso en miroir quand un dos est choisi.
-- **✂️ Siser Print & Cut (expérimental) :** marques de repérage Siser en option dans le PDF et fichier de découpe SVG avec les contours des cartes, pour découper la feuille imprimée avec Leonardo Design Studio (étapes dans le [README anglais](./README.en.md)).
+- **✂️ Siser Print & Cut (expérimental) :** marques de repérage Siser en option dans le PDF et fichier de découpe SVG avec les contours des cartes, pour découper la feuille imprimée avec Leonardo Design Studio (étapes dans le [README anglais](./README.md)).
 - **🌗 Thèmes de couleur :** le menu des thèmes de la barre d'outils passe l'interface de Proxy Forge (par défaut) à Duel Disk, Millénium, Table de Duel, Classeur ou Original. Les cartes et les PDF restent identiques avec chaque thème.
 - **💾 Paramètres enregistrés :** **Enregistrer les paramètres**, en bas de la barre latérale, garde les paramètres de la barre latérale pour votre prochaine visite, et télécharger un PDF ou un fichier de découpe les enregistre aussi. Ils restent dans votre navigateur, pour l'adresse où vous avez ouvert l'app, et n'en sortent jamais. Avec la version locale, **Générer et Télécharger PDF** envoie les cartes (leur texte, leurs modifications et les illustrations importées), le dos et les options du PDF au backend Python qui tourne sur votre ordinateur, et c'est lui qui crée le PDF ; l'app en ligne le crée dans votre navigateur. **Revenir aux paramètres enregistrés** et **Rétablir les paramètres par défaut** annulent vos changements. Un dos importé n'est pas conservé.
 
