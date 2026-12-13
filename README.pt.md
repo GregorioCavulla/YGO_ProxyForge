@@ -88,7 +88,7 @@ O app local também pode usar molduras, atributos, ícones e o verso “YGO Orig
    - Pacote Windows ou macOS: `assets` fica ao lado de `index.html`, dentro de `_internal`.
 3. Feche o app, abra-o novamente e recarregue a página.
 
-Uma chave **Lo-Fi / Hi-Fi** aparece então ao lado do menu Tema. Ela só aparece quando todos os arquivos estão presentes. Se você clonou o repositório, já tem os arquivos.
+Uma chave **Lo-Fi / Hi-Fi** aparece então ao lado do menu Tema. Ela só aparece quando todos os arquivos estão presentes. Se você clonou o repositório, já tem os arquivos. A [Web App no GitHub Pages](https://chrisleftwork.github.io/YGO_ProxyForge/) já tem todos os arquivos, então a chave aparece lá sozinha depois de uma breve verificação.
 
 ---
 

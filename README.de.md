@@ -88,7 +88,7 @@ Die lokale App kann Rahmen, Eigenschaften, Symbole und die Rückseite „Origina
    - Windows- oder macOS-Paket: `assets` liegt neben `index.html`, im Ordner `_internal`.
 3. Schließe die App, starte sie erneut und lade die Seite neu.
 
-Dann erscheint neben dem Menü „Farbschema“ ein Schalter **Lo-Fi / Hi-Fi**. Er erscheint nur, wenn alle Dateien vorhanden sind. Wenn du das Repository geklont hast, hast du sie bereits.
+Dann erscheint neben dem Menü „Farbschema“ ein Schalter **Lo-Fi / Hi-Fi**. Er erscheint nur, wenn alle Dateien vorhanden sind. Wenn du das Repository geklont hast, hast du sie bereits. Die [Web-App auf GitHub Pages](https://chrisleftwork.github.io/YGO_ProxyForge/) hat schon alle Dateien, dort erscheint der Schalter nach einer kurzen Prüfung von selbst.
 
 ---
 

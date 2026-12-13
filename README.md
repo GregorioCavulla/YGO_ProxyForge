@@ -77,11 +77,12 @@ Both draw onto the same 813 × 1185 px card, so card size, text layout, bleed, c
 **How the switch works**
 
 - A **Lo-Fi / Hi-Fi** switch appears next to the Theme menu, but **only when the app has checked that all 299 Hi-Fi files are present**. If even one is missing, the switch stays hidden and the app runs in Lo-Fi exactly as before.
-- The local app asks its Python server, which checks every file. A copy of the web app hosted with the full pack checks each file in the background without slowing startup.
+- The local app asks its Python server, which checks every file. The [web app](https://chrisleftwork.github.io/YGO_ProxyForge/) has the full pack too: it checks each file in the background without slowing startup, and the switch appears there after a moment.
 - Every page starts in Lo-Fi. Switching redraws the cards, the editor preview, the print preview and both PDF paths without reloading your deck.
 
 **Getting the Hi-Fi files**
 
+- **Using the [web app](https://chrisleftwork.github.io/YGO_ProxyForge/)?** Nothing to do. The Hi-Fi files are already on the site.
 - **Cloned the repository?** You already have them, in the four `assets/lossless …` folders.
 - **Using a release download?** The files aren't in the Windows, macOS or Portable ZIPs. Download `YGO-ProxyForge-Masters.zip` from a [release](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest) that lists it (not every release does), then:
   1. Unzip it into a new, empty folder.

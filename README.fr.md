@@ -88,7 +88,7 @@ L'application locale peut aussi utiliser des cadres, des attributs, des icônes 
    - Version Windows ou macOS : `assets` se trouve à côté de `index.html`, dans `_internal`.
 3. Fermez l'application, relancez-la et rechargez la page.
 
-Un sélecteur **Lo-Fi / Hi-Fi** apparaît alors à côté du menu Thème. Il n'apparaît que si tous les fichiers sont présents. Si vous avez cloné le dépôt, vous les avez déjà.
+Un sélecteur **Lo-Fi / Hi-Fi** apparaît alors à côté du menu Thème. Il n'apparaît que si tous les fichiers sont présents. Si vous avez cloné le dépôt, vous les avez déjà. L'[application en ligne sur GitHub Pages](https://chrisleftwork.github.io/YGO_ProxyForge/) a déjà tous les fichiers : le sélecteur y apparaît de lui-même après une courte vérification.
 
 ---
 

@@ -111,7 +111,7 @@ L'app locale può usare anche cornici, attributi, icone e il retro «YGO Origina
    - Pacchetto Windows o macOS: `assets` è accanto a `index.html`, dentro `_internal`.
 3. Chiudi l'app, riavviala e ricarica la pagina.
 
-Accanto al menu Tema compare allora l'interruttore **Lo-Fi / Hi-Fi**. Compare solo se ci sono tutti i file. Se hai clonato il repository, li hai già.
+Accanto al menu Tema compare allora l'interruttore **Lo-Fi / Hi-Fi**. Compare solo se ci sono tutti i file. Se hai clonato il repository, li hai già. Anche la [Web App su GitHub Pages](https://chrisleftwork.github.io/YGO_ProxyForge/) ha già tutti i file, quindi lì l'interruttore compare da solo dopo un breve controllo.
 
 ---
 
