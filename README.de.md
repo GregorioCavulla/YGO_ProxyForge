@@ -11,7 +11,7 @@
 **Druckfertige Yu-Gi-Oh! Edison-Format Proxies (2010 / Prä-Xyz) — 100 % statisch, mehrsprachig, ohne Build-Schritt.**
 
 [![Live App](https://img.shields.io/badge/🚀_Live_App_öffnen-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
-[![Download Release](https://img.shields.io/badge/⬇️_Lokale_Version-Releases-f59e0b?style=for-the-badge)](https://github.com/GregorioCavulla/YGO_ProxyForge/releases/latest)
+[![Download Release](https://img.shields.io/badge/⬇️_Lokale_Version-Releases-f59e0b?style=for-the-badge)](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest)
 [![GitHub Stars](https://img.shields.io/github/stars/GregorioCavulla/YGO_ProxyForge?style=for-the-badge&color=eab308)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
 ![Statisch](https://img.shields.io/badge/100%25-Statisches_HTML5_%2B_ES_Modules-3b82f6?style=for-the-badge)
 ![Mehrsprachig](https://img.shields.io/badge/Mehrsprachig-IT_%7C_EN_%7C_FR_%7C_DE_%7C_PT-22c55e?style=for-the-badge)
@@ -76,7 +76,19 @@ Der Generator ist um das **Edison-Format** gebaut, da ich dieses Format selbst s
 
 ## 🛠️ Schnelle Lokale Version (Empfohlen für > 54 Karten)
 
-Bei großen Decks (**über 54 Karten**) kann die PDF-Erstellung im Browser mehrere Minuten dauern. Lade einfach die **lokale Version mit Python-Backend** unter **[Releases](https://github.com/GregorioCavulla/YGO_ProxyForge/releases/latest)** herunter (`YGO-ProxyForge-Windows.zip`, `YGO-ProxyForge-macOS.zip` oder `YGO-ProxyForge-Portable.zip`), entpacke das Archiv und starte **`YGO-ProxyForge.exe`** (oder `./start-local.sh` / `Start-Local-Windows.bat`).
+Bei großen Decks (**über 54 Karten**) kann die PDF-Erstellung im Browser mehrere Minuten dauern. Lade einfach die **lokale Version mit Python-Backend** unter **[Releases](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest)** herunter (`YGO-ProxyForge-Windows.zip`, `YGO-ProxyForge-macOS.zip` oder `YGO-ProxyForge-Portable.zip`), entpacke das Archiv und starte **`YGO-ProxyForge.exe`** (oder `./start-local.sh` / `Start-Local-Windows.bat`).
+
+### 🖼️ Optional: verlustfreie Bilder für Hi-Fi
+
+Die lokale App kann Rahmen, Eigenschaften, Symbole und die Rückseite „Original YGO“ auch verlustfrei verwenden. Diese Dateien gibt es als separaten Download, `YGO-ProxyForge-Masters.zip` (etwa 125 MB), den nur manche [Releases](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest) enthalten. Die App lädt ihn nie selbst herunter.
+
+1. Entpacke das ZIP in einen neuen, leeren Ordner.
+2. Kopiere die vier Ordner aus seinem `assets`-Ordner (`lossless attributes`, `lossless backs`, `lossless frames`, `lossless icons`) in den vorhandenen `assets`-Ordner der App. Ersetze den `assets`-Ordner selbst nicht.
+   - Portable oder Quellcode: `assets` liegt neben `index.html`.
+   - Windows- oder macOS-Paket: `assets` liegt neben `index.html`, im Ordner `_internal`.
+3. Schließe die App, starte sie erneut und lade die Seite neu.
+
+Dann erscheint neben dem Menü „Farbschema“ ein Schalter **Lo-Fi / Hi-Fi**. Er erscheint nur, wenn alle Dateien vorhanden sind. Wenn du das Repository geklont hast, hast du sie bereits.
 
 ---
 

@@ -11,7 +11,7 @@
 **Print-ready Yu-Gi-Oh! Edison Format (2010 / Pre-Xyz) playtest proxies — 100% static, deeply multilingual, zero build step.**
 
 [![Live App](https://img.shields.io/badge/🚀_Open_Live_App-GitHub_Pages-10b981?style=for-the-badge)](https://gregoriocavulla.github.io/YGO_ProxyForge/)
-[![Download Release](https://img.shields.io/badge/⬇️_Download_Local_Version-Releases-f59e0b?style=for-the-badge)](https://github.com/GregorioCavulla/YGO_ProxyForge/releases/latest)
+[![Download Release](https://img.shields.io/badge/⬇️_Download_Local_Version-Releases-f59e0b?style=for-the-badge)](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest)
 [![GitHub Stars](https://img.shields.io/github/stars/GregorioCavulla/YGO_ProxyForge?style=for-the-badge&color=eab308)](https://github.com/GregorioCavulla/YGO_ProxyForge/stargazers)
 ![Static](https://img.shields.io/badge/100%25-Static_HTML5_%2B_ES_Modules-3b82f6?style=for-the-badge)
 ![Multilingual](https://img.shields.io/badge/Multilingual-IT_%7C_EN_%7C_FR_%7C_DE_%7C_PT-22c55e?style=for-the-badge)
@@ -98,10 +98,10 @@ It now also draws **Xyz, Pendulum, Link, Skill and Egyptian God** cards. If one 
 ## 🛠️ Fast Local Version (Recommended for > 54 cards)
 
 The GitHub Pages web app generates PDFs directly inside your browser, which can take several minutes for large decks (**> 54 cards**).  
-To export large decks in **a few seconds**, download the **local version with Python backend (Pillow + ReportLab)** from **[GitHub Releases](https://github.com/GregorioCavulla/YGO_ProxyForge/releases/latest)**:
+To export large decks in **a few seconds**, download the **local version with Python backend (Pillow + ReportLab)** from **[GitHub Releases](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest)**:
 
 ### 1️⃣ Ready-to-run Bundle (Windows / macOS — no Python needed)
-1. Go to **[GitHub Releases](https://github.com/GregorioCavulla/YGO_ProxyForge/releases/latest)** and download `YGO-ProxyForge-Windows.zip` (or `YGO-ProxyForge-macOS.zip`).
+1. Go to **[GitHub Releases](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest)** and download `YGO-ProxyForge-Windows.zip` (or `YGO-ProxyForge-macOS.zip`).
 2. Extract the `.zip` archive.
 3. Double-click **`YGO-ProxyForge.exe`**: your browser will automatically open `http://127.0.0.1:8000` (keep the console window open while using the app).
 
@@ -114,6 +114,18 @@ chmod +x start-local.sh
 ./start-local.sh
 ```
 *(Automatically sets up `.venv`, installs dependencies on first launch, and opens the app in your browser).*
+
+### 🖼️ Optional: lossless images for Hi-Fi
+
+The local app can also use lossless frames, attributes, icons and the Original YGO back. They come as a separate download, `YGO-ProxyForge-Masters.zip` (about 125 MB), which only some [releases](https://github.com/chrisleftwork/YGO_ProxyForge/releases/latest) include. The app never downloads it for you.
+
+1. Unzip it into a new, empty folder.
+2. Copy the four folders inside its `assets` folder (`lossless attributes`, `lossless backs`, `lossless frames`, `lossless icons`) into the app's existing `assets` folder. Don't replace the `assets` folder itself.
+   - Portable or source: `assets` is next to `index.html`.
+   - Windows or macOS bundle: `assets` is next to `index.html`, inside `_internal`.
+3. Close the app, start it again and reload the page.
+
+A **Lo-Fi / Hi-Fi** switch then appears next to the Theme menu. It only appears when all of the files are there. If you cloned the repository, you already have them.
 
 ---
 
