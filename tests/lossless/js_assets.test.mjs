@@ -1,0 +1,461 @@
+// Asset modes in js/assets.js: the mode values, the path rule, the 299-path inventory against the
+// tracked files, the URL helpers, and the processed frame cache (one load, one transparency pass
+// and one shared result per resolved URL). Plain Node, no dependencies:
+//   node --test tests/lossless/js_assets.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+import {
+  ASSET_MODE_STANDARD,
+  ASSET_MODE_LOSSLESS,
+  ASSET_BASE_URL,
+  BACK_FILES,
+  LINK_ARROW_ORDER,
+  LosslessAssetError,
+  getAttributeAssetUrl,
+  getFrameImage,
+  getIconAssetUrl,
+  linkFramePath,
+  losslessAssetPaths,
+  normalizeAssetMode,
+  preloadCoreAssets,
+  resolveAssetPath,
+  setAssetBaseUrl,
+} from '../../js/assets.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' });
+const tracked = (pathspec) =>
+  git('ls-files', '-z', '--', pathspec).split('\0').filter(Boolean).map((p) => p.replace(/^assets\//, ''));
+
+test('mode values', () => {
+  assert.equal(ASSET_MODE_STANDARD, 'standard');
+  assert.equal(ASSET_MODE_LOSSLESS, 'lossless');
+  assert.equal(normalizeAssetMode(undefined), 'standard');
+  assert.equal(normalizeAssetMode(null), 'standard');
+  assert.equal(normalizeAssetMode(), 'standard');
+  assert.equal(normalizeAssetMode('standard'), 'standard');
+  assert.equal(normalizeAssetMode('lossless'), 'lossless');
+  for (const bad of ['', 'Lossless', 'STANDARD', 'Hi-Fi', 'Lo-Fi', 'hifi', 0, 1, false, true, {}, []]) {
+    assert.throws(() => normalizeAssetMode(bad), TypeError, `mode ${JSON.stringify(bad)}`);
+    assert.throws(() => resolveAssetPath('frames/Card-normal.webp', bad), TypeError);
+    assert.throws(() => getAttributeAssetUrl('DARK', bad), TypeError);
+    assert.throws(() => getIconAssetUrl('level', bad), TypeError);
+  }
+});
+
+test('path rule', () => {
+  const L = 'lossless';
+  assert.equal(
+    resolveAssetPath('frames/link frames/link-2/Card-link-BL-BR.webp', L),
+    'lossless frames/link frames/link-2/Card-link-BL-BR.webp'
+  );
+  assert.equal(resolveAssetPath('frames/Card-normal.webp', L), 'lossless frames/Card-normal.webp');
+  assert.equal(resolveAssetPath('attributes/Dark_cn.webp', L), 'lossless attributes/Dark_cn.webp');
+  assert.equal(resolveAssetPath('icons/Level1_Star.png', L), 'lossless icons/Level1_Star.png');
+  assert.equal(resolveAssetPath(BACK_FILES.og, L), 'lossless backs/Back_card_yugioh_OG.webp');
+  // Shared files are the same in both modes
+  const shared = [
+    ...Object.entries(BACK_FILES).filter(([k]) => k !== 'og').map(([, v]) => v),
+    'backs/thumbs/Back_card_yugioh_OG.webp',
+    'LogoDark.png',
+    'LogoLight.png',
+    'fonts/card-title.ttf',
+    'blob:http://127.0.0.1/abc',
+    'data:image/png;base64,AAAA',
+    'https://images.ygoprodeck.com/images/cards_cropped/123.jpg',
+    'myframes/x.webp',
+    'lossless frames/Card-normal.webp',
+  ];
+  for (const rel of shared) {
+    assert.equal(resolveAssetPath(rel, L), rel, rel);
+    assert.equal(resolveAssetPath(rel, 'standard'), rel, rel);
+  }
+  // Standard mode never changes a path
+  for (const rel of ['frames/Card-normal.webp', 'attributes/Dark_cn.webp', 'icons/Equip.webp', BACK_FILES.og]) {
+    assert.equal(resolveAssetPath(rel), rel);
+    assert.equal(resolveAssetPath(rel, null), rel);
+    assert.equal(resolveAssetPath(rel, 'standard'), rel);
+  }
+  assert.equal(resolveAssetPath(null, L), null);
+});
+
+test('inventory: 299 paths, equal to the tracked lossless files', () => {
+  const inv = losslessAssetPaths();
+  assert.equal(inv.length, 299);
+  assert.equal(new Set(inv).size, 299, 'no duplicates');
+  const files = tracked('assets/lossless *');
+  assert.equal(files.length, 299);
+  assert.deepEqual([...inv].sort(), [...files].sort());
+  const count = (prefix) => inv.filter((p) => p.startsWith(prefix)).length;
+  assert.equal(count('lossless frames/link frames/'), 255);
+  assert.equal(count('lossless frames/') - 255, 25);
+  assert.equal(count('lossless attributes/'), 9);
+  assert.equal(count('lossless icons/'), 9);
+  assert.deepEqual(inv.filter((p) => p.startsWith('lossless backs/')), ['lossless backs/Back_card_yugioh_OG.webp']);
+  for (let n = 1; n <= 8; n++) {
+    const binom = [1, 8, 28, 56, 70, 56, 28, 8, 1][n];
+    assert.equal(count(`lossless frames/link frames/link-${n}/`), binom, `link-${n}`);
+  }
+  // A fresh array each time: a caller cannot change the next caller's list
+  inv.pop();
+  assert.equal(losslessAssetPaths().length, 299);
+});
+
+test('every master has its standard file', () => {
+  const standard = new Set(tracked('assets'));
+  for (const p of losslessAssetPaths()) {
+    assert.ok(standard.has(p.replace(/^lossless /, '')), p);
+  }
+});
+
+test('Link inventory goes through linkFramePath', () => {
+  const inv = new Set(losslessAssetPaths());
+  for (let mask = 1; mask < 256; mask++) {
+    const arrows = LINK_ARROW_ORDER.filter((_, i) => mask & (1 << i));
+    // any order of the codes gives the same file
+    const rel = linkFramePath([...arrows].reverse());
+    assert.ok(inv.has(`lossless ${rel}`), rel);
+  }
+});
+
+test('URL helpers: standard unchanged, lossless encoded once', () => {
+  assert.equal(ASSET_BASE_URL, './assets');
+  const attrs = ['DARK', 'LIGHT', 'EARTH', 'WATER', 'FIRE', 'WIND', 'DIVINE', 'SPELL', 'TRAP'];
+  const attrFiles = ['Dark', 'Light', 'Earth', 'Water', 'Fire', 'Wind', 'Divine', 'Spell', 'Trap'];
+  attrs.forEach((a, i) => {
+    const before = `./assets/attributes/${attrFiles[i]}_cn.webp`; // what HEAD returned
+    assert.equal(getAttributeAssetUrl(a), before);
+    assert.equal(getAttributeAssetUrl(a.toLowerCase(), 'standard'), before);
+    assert.equal(getAttributeAssetUrl(a, 'lossless'), `./assets/lossless%20attributes/${attrFiles[i]}_cn.webp`);
+  });
+  assert.equal(getAttributeAssetUrl('NOPE'), null);
+  assert.equal(getAttributeAssetUrl('', 'lossless'), null);
+  const icons = {
+    level: 'Level1_Star.png',
+    rank: 'Rank1_Star.png',
+    'dark-synchro': 'DarkSynchro1_Star.png',
+    'quick-play': 'Quick-Play.webp',
+    continuous: 'Continuous.webp',
+    equip: 'Equip.webp',
+    field: 'Field.webp',
+    ritual: 'Ritual.webp',
+    counter: 'Counter.webp',
+  };
+  for (const [k, f] of Object.entries(icons)) {
+    assert.equal(getIconAssetUrl(k), `./assets/icons/${f}`);
+    assert.equal(getIconAssetUrl(k, 'lossless'), `./assets/lossless%20icons/${f}`);
+  }
+  assert.equal(getIconAssetUrl('nope', 'lossless'), null);
+});
+
+test('LosslessAssetError', () => {
+  const e = new LosslessAssetError('lossless frames/Card-normal.webp', './assets/lossless%20frames/Card-normal.webp');
+  assert.ok(e instanceof Error);
+  assert.ok(e instanceof LosslessAssetError);
+  assert.equal(e.name, 'LosslessAssetError');
+  assert.equal(e.path, 'lossless frames/Card-normal.webp');
+  assert.equal(e.url, './assets/lossless%20frames/Card-normal.webp');
+});
+
+// ---- Processed frame cache -------------------------------------------------------------------
+// A fake Image and canvas stand in for the browser. Every setting of an image src is a load, every
+// getImageData is one transparency pass (ensureFrameTransparency reads the frame once), and
+// every putImageData is a punched-out frame. Each test uses a base URL of its own, so the module's
+// caches never carry over between tests.
+
+const W = 40;
+const H = 60;
+
+// A dark frame with an opaque white artwork window around the point the flood fill starts from
+// (50% of the width, 44% of the height); lossless gets a tint so the two modes differ in pixels.
+function framePicture(tint, transparentWindow = false) {
+  const data = new Uint8ClampedArray(W * H * 4);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const o = (y * W + x) * 4;
+      const window = x >= 6 && x < 34 && y >= 12 && y < 42;
+      data.set(window ? [255, 255, 255, transparentWindow ? 0 : 255] : [30 + tint, 30, 30, 255], o);
+    }
+  }
+  return { naturalWidth: W, naturalHeight: H, data };
+}
+
+const hashOf = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const pixelsOf = (frame) => hashOf(frame.result ?? frame.data);
+
+let baseSeq = 0;
+
+// Runs body(env) with the fake browser installed, then puts everything back.
+async function withBrowser(body) {
+  const had = { Image: 'Image' in globalThis, document: 'document' in globalThis };
+  const saved = { Image: globalThis.Image, document: globalThis.document, warn: console.warn };
+  const env = {
+    gets: [], // every url an image was asked to load
+    reads: 0,
+    puts: 0,
+    failing: false, // true: every load fails
+    base: () => `./cache-${++baseSeq}`,
+    getsOf: (needle) => env.gets.filter((u) => u.includes(needle)).length,
+    clear() {
+      env.gets.length = 0;
+      env.reads = 0;
+      env.puts = 0;
+    },
+  };
+  const pictures = (url) => {
+    if (url.includes('Card-token.webp')) return framePicture(0, true);
+    return framePicture(url.includes('lossless') ? 40 : 0);
+  };
+  globalThis.Image = class {
+    set src(url) {
+      env.gets.push(url);
+      Object.assign(this, pictures(url));
+      // The load ends after the callers have all started, as a network load would
+      setTimeout(() => (env.failing ? this.onerror() : this.onload()), 0);
+    }
+  };
+  globalThis.document = {
+    createElement() {
+      const canvas = {};
+      let picture;
+      canvas.getContext = () => ({
+        drawImage(p) { picture = p; },
+        getImageData() { env.reads++; return { data: new Uint8ClampedArray(picture.data) }; },
+        putImageData(d) { env.puts++; canvas.result = d.data; },
+      });
+      return canvas;
+    },
+  };
+  console.warn = () => {};
+  try {
+    await body(env);
+  } finally {
+    setAssetBaseUrl('./assets');
+    console.warn = saved.warn;
+    if (had.Image) globalThis.Image = saved.Image; else delete globalThis.Image;
+    if (had.document) globalThis.document = saved.document; else delete globalThis.document;
+  }
+}
+
+const many = (n, make) => Array.from({ length: n }, make);
+
+test('frame cache: concurrent cold callers share one load, one pass and one result (both modes)', async () => {
+  await withBrowser(async (env) => {
+    for (const mode of ['standard', 'lossless']) {
+      // One caller on its own gives the pixels every concurrent caller must get
+      setAssetBaseUrl(env.base());
+      const single = await getFrameImage('effect', null, mode);
+      assert.equal(env.reads, 1);
+      const expected = pixelsOf(single);
+      env.clear();
+
+      setAssetBaseUrl(env.base());
+      const frames = await Promise.all(many(30, () => getFrameImage('effect', null, mode)));
+      assert.equal(env.gets.length, 1, `${mode}: one raw load`);
+      assert.equal(env.reads, 1, `${mode}: one transparency pass`);
+      assert.equal(env.puts, 1);
+      assert.equal(new Set(frames).size, 1, `${mode}: one shared object`);
+      assert.equal(pixelsOf(frames[0]), expected, `${mode}: same pixels as a single caller`);
+      assert.notEqual(frames[0].result, undefined, 'the artwork window was punched out');
+      const alphaAt = (x, y) => frames[0].result[(y * W + x) * 4 + 3];
+      assert.equal(alphaAt(20, 26), 0, 'the artwork window is transparent');
+      assert.equal(alphaAt(0, 0), 255, 'the frame around it stays opaque');
+
+      // Warm: no load, no pass, the same object
+      env.clear();
+      const again = await Promise.all(many(30, () => getFrameImage('effect', null, mode)));
+      assert.equal(env.gets.length + env.reads + env.puts, 0, `${mode}: warm adds no work`);
+      assert.ok(again.every((f) => f === frames[0]));
+      assert.equal(await getFrameImage('effect', null, mode), frames[0]);
+      assert.equal(env.gets.length + env.reads, 0);
+    }
+  });
+});
+
+test('frame cache: a frame that is already transparent is shared too', async () => {
+  await withBrowser(async (env) => {
+    for (const mode of ['standard', 'lossless']) {
+      setAssetBaseUrl(env.base());
+      env.clear();
+      const frames = await Promise.all(many(12, () => getFrameImage('token', null, mode)));
+      assert.equal(env.gets.length, 1);
+      assert.equal(env.reads, 1);
+      assert.equal(env.puts, 0, 'nothing to punch out');
+      assert.equal(new Set(frames).size, 1);
+      assert.equal(frames[0].data.length, W * H * 4, 'the loaded image itself');
+    }
+  });
+});
+
+test('frame cache: standard and lossless stay separate entries', async () => {
+  await withBrowser(async (env) => {
+    setAssetBaseUrl(env.base());
+    const batch = (mode) => Promise.all(many(10, () => getFrameImage('effect', null, mode)));
+    const [low, high] = await Promise.all([batch('standard'), batch('lossless')]);
+    assert.equal(env.gets.length, 2);
+    assert.equal(env.getsOf('/lossless%20frames/'), 1);
+    assert.equal(env.reads, 2);
+    assert.equal(new Set(low).size, 1);
+    assert.equal(new Set(high).size, 1);
+    assert.notEqual(low[0], high[0]);
+    assert.notEqual(pixelsOf(low[0]), pixelsOf(high[0]));
+    // Each is warm by itself, and neither load brought the other
+    env.clear();
+    assert.equal(await getFrameImage('effect', null), low[0]);
+    assert.equal(await getFrameImage('effect', null, 'standard'), low[0]);
+    assert.equal(await getFrameImage('effect', null, 'lossless'), high[0]);
+    assert.equal(env.gets.length + env.reads, 0);
+  });
+});
+
+test('frame cache: a lossless failure reaches every waiter, is not kept, and a concurrent retry works', async () => {
+  await withBrowser(async (env) => {
+    setAssetBaseUrl(env.base());
+    env.failing = true;
+    const failed = await Promise.allSettled(many(6, () => getFrameImage('effect', null, 'lossless')));
+    assert.equal(failed.length, 6);
+    for (const r of failed) {
+      assert.equal(r.status, 'rejected');
+      assert.ok(r.reason instanceof LosslessAssetError);
+      assert.match(r.reason.url, /lossless%20frames\/Card-effect\.webp$/);
+    }
+    assert.equal(env.gets.length, 1, 'one failed load for six waiters');
+    assert.equal(env.reads, 0);
+
+    env.failing = false;
+    env.clear();
+    const retried = await Promise.all(many(6, () => getFrameImage('effect', null, 'lossless')));
+    assert.equal(env.gets.length, 1, 'the failure was not kept: a fresh load');
+    assert.equal(env.reads, 1);
+    assert.equal(new Set(retried).size, 1);
+    assert.equal(retried[0].result.length, W * H * 4);
+    env.clear();
+    assert.equal(await getFrameImage('effect', null, 'lossless'), retried[0]);
+    assert.equal(env.gets.length + env.reads, 0);
+  });
+});
+
+test('frame cache: a standard failure is null for every waiter, is not kept, and a concurrent retry works', async () => {
+  await withBrowser(async (env) => {
+    setAssetBaseUrl(env.base());
+    env.failing = true;
+    const failed = await Promise.all(many(6, () => getFrameImage('effect', null, 'standard')));
+    assert.deepEqual(failed, many(6, () => null));
+    assert.equal(env.gets.length, 1);
+    assert.equal(env.reads, 0);
+
+    env.failing = false;
+    env.clear();
+    const retried = await Promise.all(many(6, () => getFrameImage('effect', null)));
+    assert.equal(env.gets.length, 1);
+    assert.equal(env.reads, 1);
+    assert.equal(new Set(retried).size, 1);
+    assert.notEqual(retried[0], null);
+    // A lossless failure leaves the standard frame alone
+    env.failing = true;
+    await assert.rejects(getFrameImage('effect', null, 'lossless'), LosslessAssetError);
+    env.failing = false;
+    env.clear();
+    assert.equal(await getFrameImage('effect', null, 'standard'), retried[0]);
+    assert.equal(env.gets.length + env.reads, 0);
+  });
+});
+
+test('frame cache: rapid on/off/on switching keeps one result per mode', async () => {
+  await withBrowser(async (env) => {
+    setAssetBaseUrl(env.base());
+    // Three switches before any load has come back
+    const on = () => Promise.all(many(8, () => getFrameImage('effect', null, 'lossless')));
+    const off = () => Promise.all(many(8, () => getFrameImage('effect', null, 'standard')));
+    const [a, b, c] = await Promise.all([on(), off(), on()]);
+    assert.equal(env.gets.length, 2);
+    assert.equal(env.reads, 2);
+    const first = a[0];
+    assert.ok([...a, ...c].every((f) => f === first), 'every Hi-Fi caller has the same object');
+    assert.ok(b.every((f) => f === b[0]));
+    assert.notEqual(first, b[0]);
+
+    // And after they have settled, one more round of switching adds nothing
+    env.clear();
+    for (const mode of ['lossless', 'standard', 'lossless', 'standard', 'lossless']) {
+      const f = await getFrameImage('effect', null, mode);
+      assert.equal(f, mode === 'lossless' ? first : b[0]);
+    }
+    assert.equal(env.gets.length + env.reads, 0);
+  });
+});
+
+test('frame cache: after standard preload, a deck of same-frame tiles processes each Hi-Fi URL once', async () => {
+  await withBrowser(async (env) => {
+    // 30 tiles: Effect, Normal, Spell and a Link frame lit two ways round that is one file
+    const tile = (i) => {
+      const type = ['effect', 'normal', 'spell', 'link', 'link'][i % 5];
+      return type === 'link' ? ['link', i % 2 ? ['T', 'TL'] : ['TL', 'T']] : [type, null];
+    };
+    // The pixels one caller on its own gets for each of the four Hi-Fi frames
+    setAssetBaseUrl(env.base());
+    const expected = [];
+    for (let i = 0; i < 4; i++) expected.push(pixelsOf(await getFrameImage(...tile(i), 'lossless')));
+
+    setAssetBaseUrl(env.base());
+    env.clear();
+    await preloadCoreAssets();
+    assert.equal(env.reads, 8, 'startup passes over the 8 preloaded standard frames');
+    assert.equal(env.puts, 8);
+    const preloaded = await getFrameImage('effect', null);
+    const deck = (mode) => Promise.all(many(30, (_, i) => getFrameImage(...tile(i), mode)));
+
+    // Tile i shares its frame with tile i % 5, except the second Link tile, which shares the first's
+    const sameFrame = (frames) => frames.every((f, i) => f === frames[i % 5 === 4 ? 3 : i % 5]);
+    const sameObjects = (frames, before) => frames.every((f, i) => f === before[i]);
+
+    env.clear();
+    const hifi = await deck('lossless');
+    assert.equal(env.gets.length, 4, 'one load per resolved URL');
+    assert.equal(new Set(env.gets).size, 4);
+    assert.equal(env.getsOf('/lossless%20frames/'), 4);
+    assert.equal(env.reads, 4, 'one transparency pass per resolved URL');
+    assert.equal(env.puts, 4);
+    assert.equal(new Set(hifi).size, 4, 'one shared object per resolved URL');
+    assert.ok(sameFrame(hifi));
+    for (let i = 0; i < 4; i++) assert.equal(pixelsOf(hifi[i]), expected[i], `tile ${i}: same pixels as a single caller`);
+
+    // Back to Lo-Fi: the preloaded frames are warm; only the Link frame is new
+    env.clear();
+    const lofi = await deck('standard');
+    assert.equal(env.gets.length, 1);
+    assert.equal(env.reads, 1);
+    assert.equal(lofi[0], preloaded);
+    assert.equal(new Set(lofi).size, 4);
+    assert.ok(sameFrame(lofi));
+
+    // And back and forth again: nothing is left to do, and every tile gets the very same object
+    env.clear();
+    assert.ok(sameObjects(await deck('lossless'), hifi));
+    assert.ok(sameObjects(await deck('standard'), lofi));
+    assert.equal(env.gets.length + env.reads + env.puts, 0);
+  });
+});
+
+test('frame cache: tiles that ask while the standard preload is still loading share its frames', async () => {
+  await withBrowser(async (env) => {
+    setAssetBaseUrl(env.base());
+    const [, tiles] = await Promise.all([
+      preloadCoreAssets(),
+      Promise.all(many(30, (_, i) => getFrameImage(['effect', 'normal', 'spell'][i % 3]))),
+    ]);
+    assert.equal(env.reads, 8, 'still one pass per preloaded frame');
+    assert.equal(env.puts, 8);
+    assert.equal(env.getsOf('/frames/'), 8);
+    assert.equal(new Set(tiles).size, 3);
+    env.clear();
+    assert.equal(await getFrameImage('effect', null), tiles[0]);
+    assert.equal(await getFrameImage('normal', null, 'standard'), tiles[1]);
+    assert.equal(env.gets.length + env.reads, 0);
+  });
+});

@@ -7,7 +7,7 @@
  * - Optional Siser Print & Cut registration marks, and an SVG cut file of the card outlines
  */
 
-import { BACK_FILES, getBackImage } from './assets.js';
+import { BACK_FILES, getBackImage, normalizeAssetMode } from './assets.js';
 import { CARD_WIDTH, CARD_HEIGHT, renderCard } from './renderer.js';
 
 // Same table as PAPER_SIZES_MM in server/pdf_builder.py
@@ -198,10 +198,17 @@ export function registrationMarkRects(width, height) {
  * @param {Array<{ model: object, qty: number, tileCanvas?: () => (HTMLCanvasElement | null) }>} deckItems
  *   tileCanvas gives a canvas that shows the card of model drawn in full, or null when none does:
  *   the card is then drawn from model
- * @param {object} options
+ * @param {object} options the print settings, back, watermark and assetMode ('standard' when left
+ *   out, or 'lossless')
  * @param {(page: number, totalPages: number) => void} [onProgress]
+ * @throws {LosslessAssetError} in Hi-Fi, if a lossless file fails: nothing is downloaded
+ * @throws {TypeError} if assetMode is neither 'standard' nor 'lossless': before any card is drawn,
+ *   nothing is downloaded
  */
 export async function exportDeckToPdf(deckItems, options, onProgress) {
+  // Lo-Fi ('standard') or Hi-Fi ('lossless') images for every card and the back, as they were
+  // when Export PDF was clicked
+  const assetMode = normalizeAssetMode(options.assetMode);
   const JsPDF = window.jspdf?.jsPDF;
   if (!JsPDF) {
     throw new Error('jsPDF library not loaded.');
@@ -240,10 +247,12 @@ export async function exportDeckToPdf(deckItems, options, onProgress) {
 
   for (let i = 0; i < deckItems.length; i++) {
     const item = deckItems[i];
-    // Asked for right before it is read: a tile can be drawn again while other cards are drawn
+    // Asked for right before it is read: a tile can be drawn again while other cards are drawn. It
+    // is given only while it shows this card in these images
     let sourceCanvas = item.tileCanvas?.() ?? null;
     if (!sourceCanvas || sourceCanvas.width !== CARD_WIDTH) {
-      await renderCard(offscreenCanvas, item.model, watermark);
+      // A lossless file that fails rejects (LosslessAssetError): no PDF is made
+      await renderCard(offscreenCanvas, item.model, watermark, assetMode);
       sourceCanvas = offscreenCanvas;
     }
     frontDataUrls.set(i, sourceToDataUrl(sourceCanvas, { bleedPx, borderPx, mimeType: 'image/png' }));
@@ -263,7 +272,7 @@ export async function exportDeckToPdf(deckItems, options, onProgress) {
   // Prepare back Data URL if needed
   let backDataUrl = null;
   if (Object.hasOwn(BACK_FILES, backMode)) {
-    const backImg = await getBackImage(backMode);
+    const backImg = await getBackImage(backMode, assetMode);
     if (backImg) {
       backDataUrl = sourceToDataUrl(backImg, {
         bleedPx,

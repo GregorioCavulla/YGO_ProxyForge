@@ -13,6 +13,7 @@ import {
   ensureFontsLoaded,
   isFontLoaded,
   LINK_ARROW_ORDER,
+  normalizeAssetMode,
 } from './assets.js';
 
 export const CARD_WIDTH = 813;
@@ -1398,28 +1399,33 @@ function renderEffectBoxLogoLayer(ctx, logoImg, watermark) {
  * Loads everything a CardRenderModel's drawing needs, without touching any canvas.
  * @param {object} model CardRenderModel
  * @param {{ text: string, mode: 'none' | 'bottom' | 'diagonal', effectLogo?: boolean }} watermark
+ * @param {'standard' | 'lossless'} [assetMode] the source of the frame, Link Rating, attribute and
+ *   icon images ('standard' when left out). Text layout does not depend on it.
  * @returns {Promise<(canvas: HTMLCanvasElement) => void>} draws the card on a canvas in one go,
- *   so the canvas never shows a card half drawn
+ *   so the canvas never shows a card half drawn. Rejects with LosslessAssetError when a lossless
+ *   master cannot be loaded, so an incomplete card is never drawn.
  */
-export async function prepareCard(model, watermark = { text: '', mode: 'none', effectLogo: false }) {
+export async function prepareCard(model, watermark = { text: '', mode: 'none', effectLogo: false }, assetMode) {
+  const mode = normalizeAssetMode(assetMode);
   await ensureFontsLoaded();
 
   // Load all required images in parallel
   const [artworkImg, frameImg, attrImg, levelImg, spellTrapIconImg, effectLogoImg] = await Promise.all([
     loadArtworkImage(model.artworkUrl, model.artworkFallbackUrl),
-    getFrameImage(model.frameType, model.linkArrows),
-    model.attribute ? getAttributeImage(model.attribute) : Promise.resolve(null),
+    getFrameImage(model.frameType, model.linkArrows, mode),
+    model.attribute ? getAttributeImage(model.attribute, mode) : Promise.resolve(null),
     model.cardCategory === 'monster'
       ? getIconImage(
-          model.frameType === 'dark-synchro' ? 'dark-synchro' : model.levelStyle === 'rank' ? 'rank' : 'level'
+          model.frameType === 'dark-synchro' ? 'dark-synchro' : model.levelStyle === 'rank' ? 'rank' : 'level',
+          mode
         )
       : Promise.resolve(null),
-    model.spellTrapIcon ? getIconImage(model.spellTrapIcon) : Promise.resolve(null),
+    model.spellTrapIcon ? getIconImage(model.spellTrapIcon, mode) : Promise.resolve(null),
     watermark?.effectLogo ? getEffectLogoImage() : Promise.resolve(null),
   ]);
   // Loaded before drawing starts, so each render still draws in one go
   const linkRatingDonor = linkRatingDonorArrows(model);
-  const linkRatingImg = linkRatingDonor ? await getFrameImage('link', linkRatingDonor) : null;
+  const linkRatingImg = linkRatingDonor ? await getFrameImage('link', linkRatingDonor, mode) : null;
 
   return (canvas) => {
     // Setting the size clears the canvas, so it is set only once everything has loaded
@@ -1558,8 +1564,9 @@ export async function measureCardText(model) {
  * @param {HTMLCanvasElement} canvas
  * @param {object} model CardRenderModel
  * @param {{ text: string, mode: 'none' | 'bottom' | 'diagonal', effectLogo?: boolean }} watermark
+ * @param {'standard' | 'lossless'} [assetMode] see prepareCard
  */
-export async function renderCard(canvas, model, watermark = { text: '', mode: 'none', effectLogo: false }) {
-  const draw = await prepareCard(model, watermark);
+export async function renderCard(canvas, model, watermark = { text: '', mode: 'none', effectLogo: false }, assetMode) {
+  const draw = await prepareCard(model, watermark, assetMode);
   draw(canvas);
 }
